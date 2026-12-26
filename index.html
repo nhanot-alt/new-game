@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إمبراطورية المعمار 3D</title>
+<style>
+  :root {
+    --bg: #05070c;
+    --panel: #0d111a;
+    --panel-light: #161c2a;
+    --accent: #f59e0b;
+    --accent-hover: #d97706;
+    --cyan: #22d3ee;
+    --blue: #3b82f6;
+    --purple: #a855f7;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f97316;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: rgba(148, 163, 184, 0.16);
+    --cell-size: 42px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+
+  /* Circular Tinted Vector Icon Badges (Matching Screenshot Style) */
+  .ico-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .ico-sm { width: 26px; height: 26px; }
+  .ico-sm svg { width: 14px; height: 14px; }
+  .ico-md { width: 40px; height: 40px; }
+  .ico-md svg { width: 20px; height: 20px; }
+  .ico-lg { width: 48px; height: 48px; }
+  .ico-lg svg { width: 24px; height: 24px; }
+  .ico-inline { display: inline-flex; vertical-align: middle; margin-left: 5px; }
+  .ico-inline svg { width: 16px; height: 16px; }
+
+  .c-orange { background: rgba(249, 115, 22, 0.16); color: #fb923c; }
+  .c-cyan   { background: rgba(34, 211, 238, 0.15); color: #22d3ee; }
+  .c-blue   { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
+  .c-gold   { background: rgba(234, 179, 8, 0.16);  color: #eab308; }
+  .c-red    { background: rgba(239, 68, 68, 0.16);  color: #ef4444; }
+  .c-green  { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+  .c-purple { background: rgba(168, 85, 247, 0.16); color: #c084fc; }
+
+  header {
+    background: rgba(13, 17, 26, 0.92);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand h1 { font-size: 1.2rem; color: var(--text); }
+  .brand h1 em { font-style: normal; color: var(--accent); font-size: 0.8rem; margin-right: 4px; }
+  .brand span { font-size: 0.78rem; color: var(--muted); display: block; }
+
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .stat-pill {
+    background: var(--panel-light);
+    padding: 5px 10px 5px 12px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid var(--border);
+  }
+  .stat-pill strong { color: var(--text); }
+  .stat-pill.money { border-color: rgba(16, 185, 129, 0.35); }
+  .stat-pill.money strong { color: var(--green); }
+
+  nav.tabs {
+    display: flex;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    padding: 12px 14px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 600;
+    border-bottom: 2px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: 0.2s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  main { flex: 1; padding: 16px; max-width: 1460px; width: 100%; margin: 0 auto; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .designer-layout {
+    display: grid;
+    grid-template-columns: 315px 1fr 295px;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1080px) { .designer-layout { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .card h2, .card h3 { font-size: 1rem; margin-bottom: 10px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+    background: #070a10;
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .mode-btn {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    padding: 8px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .mode-btn.active-build { background: var(--accent); color: #000; }
+  .mode-btn.active-decor { background: var(--purple); color: #fff; }
+
+  .cat-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .cat-btn {
+    background: var(--panel-light);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.8rem;
+  }
+  .cat-btn.active { background: rgba(245,158,11,0.18); color: var(--accent); font-weight: bold; border-color: rgba(245,158,11,0.5); }
+  .cat-btn.active-purple { background: rgba(168,85,247,0.2); color: #c084fc; font-weight: bold; border-color: rgba(168,85,247,0.5); }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    max-height: 440px;
+    overflow-y: auto;
+  }
+  .tool-item {
+    background: #090c13;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 6px;
+    cursor: pointer;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    transition: 0.15s;
+  }
+  .tool-item:hover { border-color: rgba(245,158,11,0.45); transform: translateY(-1px); }
+  .tool-item.selected { border-color: var(--accent); background: rgba(245, 158, 11, 0.08); }
+  .tool-item.selected-decor { border-color: var(--purple); background: rgba(168, 85, 247, 0.1); }
+  .tool-name { font-size: 0.78rem; font-weight: 600; color: var(--text); }
+  .tool-cost { font-size: 0.7rem; color: var(--muted); }
+
+  .board-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .board-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  select, input[type="text"] {
+    background: #090c13; color: var(--text); border: 1px solid var(--border);
+    padding: 6px 10px; border-radius: 8px; font-size: 0.85rem;
+  }
+
+  .cad-toolbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    background: #090c13; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 8px;
+  }
+  .cad-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .icon-btn {
+    background: var(--panel-light); color: var(--text); border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 0.79rem; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .icon-btn.active { background: rgba(59,130,246,0.22); border-color: var(--blue); color: #60a5fa; }
+
+  .floor-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    background: #090c13; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 10px;
+  }
+  .floor-btn {
+    background: var(--panel-light); color: var(--muted); border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 7px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+  }
+  .floor-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+  .floor-add-btn {
+    background: rgba(16, 185, 129, 0.12); color: var(--green); border: 1px dashed var(--green);
+    padding: 5px 10px; border-radius: 7px; cursor: pointer; font-size: 0.8rem; font-weight: 700;
+  }
+
+  .grid-wrapper {
+    display: flex; justify-content: center; align-items: center; overflow: auto; padding: 24px;
+    background: #060910; border-radius: 12px; border: 1px solid var(--border);
+    min-height: 450px; perspective: 1100px;
+  }
+  .grid-wrapper.night-mode { background: #020308; }
+  .build-grid {
+    display: grid; gap: 3px; background: #141a26; padding: 6px; border-radius: 10px;
+    user-select: none; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+  }
+  .build-grid.iso-3d { transform: rotateX(50deg) rotateZ(-30deg) scale(0.92); box-shadow: -20px 28px 40px rgba(0,0,0,0.8); }
+
+  .cell {
+    width: var(--cell-size); height: var(--cell-size); background: #101724; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; cursor: crosshair;
+    transition: transform 0.12s, background 0.15s; position: relative; border: 1px solid rgba(255,255,255,0.03);
+  }
+  .cell svg { width: 20px; height: 20px; }
+  .cell.upper-empty { background: #0b101a; }
+  .cell.below-hint { box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.35); background: #131b2b; }
+  .iso-3d .cell.has-base { box-shadow: -3px 4px 0 rgba(0,0,0,0.5); transform: translateZ(6px); }
+  .night-mode .cell.glow-tile { box-shadow: 0 0 14px rgba(34, 211, 238, 0.55); }
+  .cell .decor-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .cell .decor-overlay svg { width: 20px; height: 20px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.9)); }
+  .cell .base-mini { position: absolute; bottom: 2px; right: 2px; opacity: 0.45; pointer-events: none; }
+  .cell .base-mini svg { width: 10px; height: 10px; }
+  .cell:hover { transform: scale(1.08) translateZ(8px); z-index: 5; outline: 2px solid var(--accent); }
+
+  .btn {
+    background: var(--accent); color: #000; border: none; padding: 7px 13px; border-radius: 8px;
+    font-weight: 700; cursor: pointer; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-green { background: var(--green); color: #000; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+
+  .metric-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+  .metric-row:last-child { border-bottom: none; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: bold; background: var(--panel-light); color: var(--text); }
+
+  .contract-box { background: #0c1428; border: 1px solid rgba(59,130,246,0.45); border-radius: 12px; padding: 12px; margin-top: 12px; }
+  .req-item { font-size: 0.81rem; padding: 4px 0; display: flex; justify-content: space-between; align-items: center; }
+  .req-ok { color: var(--green); }
+  .req-pending { color: var(--muted); }
+
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 14px; }
+  .item-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    transition: transform 0.18s, border-color 0.18s;
+  }
+  .item-card:hover { transform: translateY(-2px); border-color: rgba(245,158,11,0.4); }
+  .card-head { display: flex; align-items: center; gap: 12px; }
+  .item-card h3 { color: var(--text); font-size: 1rem; margin: 0; }
+  .item-card p { color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
+  .price-tag { font-size: 1.05rem; font-weight: bold; color: var(--green); }
+
+  .level-dots { display: flex; gap: 4px; margin-top: 6px; }
+  .dot { width: 22px; height: 5px; border-radius: 3px; background: var(--panel-light); }
+  .dot.filled { background: var(--accent); }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 20px; background: #141a26; color: #fff;
+    border-right: 4px solid var(--accent); padding: 12px 18px; border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.7); z-index: 999; opacity: 0; transform: translateY(20px); transition: 0.25s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--panel); border: 1px solid var(--accent); border-radius: 16px; max-width: 520px; width: 100%; padding: 20px; }
+  .offer-card { background: #090c13; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/three@0.137.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.137.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+.grid-wrapper{padding:0!important;position:relative;overflow:hidden;perspective:none!important;min-height:0!important;display:block!important;background:#060910}
+#view3d{width:100%;height:580px}
+#view3d canvas{display:block;width:100%;height:100%;touch-action:none}
+#hint3d{position:absolute;bottom:8px;right:10px;left:10px;font-size:.72rem;color:#e2e8f0;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:8px;pointer-events:none;text-align:center}
+@media(max-width:700px){#view3d{height:430px}}
+.floor-bar{overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:thin}.floor-btn,.floor-add-btn{flex-shrink:0;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div id="brandLogo"></div>
+    <div>
+      <h1>إمبراطورية المعمار <em>PRO</em></h1>
+      <span>تصميم ثلاثي الأبعاد كامل — مباني وطوابق وأثاث</span>
+    </div>
+  </div>
+  <button onclick="enableSandbox()" style="background:#f59e0b;color:#000;border:0;border-radius:12px;padding:9px 16px;font-weight:800;font-size:.95rem;cursor:pointer">∞ فلوس لا نهائية</button>
+  <div class="stats-bar" id="statsBar"></div>
+</header>
+
+<nav class="tabs" id="mainNav"></nav>
+
+<main>
+  <!-- DESIGNER VIEW -->
+  <section id="view-designer" class="view active">
+    <div class="designer-layout">
+      <div class="card">
+        <div class="mode-switch">
+          <button id="modeBuildBtn" class="mode-btn active-build" onclick="setDesignMode('build')"></button>
+          <button id="modeDecorBtn" class="mode-btn" onclick="setDesignMode('decor')"></button>
+        </div>
+        <div class="cat-tabs" id="catTabs"></div>
+        <div class="tools-grid" id="toolsGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="board-header">
+          <div class="board-controls">
+            <select id="plotSelector" onchange="selectPlot(this.value)"></select>
+            <select id="projectType" onchange="updateProjectType(this.value)">
+              <option value="house">بيت سكني</option>
+              <option value="villa">فيلا فاخرة</option>
+              <option value="palace">قصر ملكي</option>
+              <option value="company">مقر شركة / برج</option>
+              <option value="general">مبنى عام / مجمع</option>
+            </select>
+          </div>
+          <div class="board-controls">
+            <button class="btn btn-green" onclick="openSellModal()" id="btnSellTop">عرض للبيع</button>
+          </div>
+        </div>
+
+        <div class="cad-toolbar">
+          <div class="cad-group">
+            <button id="btn3D" class="icon-btn" onclick="toggle3DView()">منظور علوي</button>
+            <button id="btnOrbit" class="icon-btn" onclick="toggleOrbitMode()">وضع التدوير</button>
+            <button id="btnUpper" class="icon-btn" onclick="toggleUpperFloors()">إظهار الطوابق العليا</button>
+            <button class="icon-btn" onclick="enableSandbox()">فلوس لا نهائية</button>
+            <button class="icon-btn" onclick="openGallery()">معرض المجسمات</button>
+            <button class="icon-btn" onclick="goFloor(1)">طابق أعلى ▲</button>
+            <button class="icon-btn" onclick="goFloor(-1)">طابق أسفل ▼</button>
+            <button class="icon-btn" onclick="addManyFloors()">+ عدة طوابق</button>
+            <button class="icon-btn" onclick="deleteCurrentFloor()">حذف الطابق</button>
+            <button class="icon-btn" onclick="resizePlot()">تغيير مساحة الأرض</button>
+            <button class="icon-btn" onclick="buyCustomLand()">أرض بحجم مخصص</button>
+            <button id="btnNight" class="icon-btn" onclick="toggleNightMode()">وضع ليلي</button>
+            <button class="icon-btn" onclick="applyStarterBlueprint()">مخطط جاهز</button>
+          </div>
+          <div class="cad-group">
+            <button class="icon-btn" onclick="undoAction()">تراجع</button>
+            <button class="icon-btn" onclick="redoAction()">إعادة</button>
+            <button class="icon-btn" onclick="changeZoom(-4)">-</button>
+            <button class="icon-btn" onclick="changeZoom(4)">+</button>
+            <button class="icon-btn" onclick="clearCurrentFloor()">مسح الطابق</button>
+          </div>
+        </div>
+
+        <div class="floor-bar" id="floorBar"></div>
+        <div class="grid-wrapper" id="gridWrapper"><div id="view3d"></div><div id="hint3d">اضغط/اسحب بالزر الأيسر للبناء • اسحب بالزر الأيمن للتدوير • العجلة للتقريب • في الجوال استخدم زر وضع التدوير</div></div>
+      </div>
+
+      <div class="card">
+        <h2 id="valTitle">تقييم المشروع</h2>
+        <div style="margin-bottom:10px;">
+          <input type="text" id="projectNameInput" placeholder="اسم المشروع (مثلاً: قصر النخيل)" style="width:100%;" oninput="updateProjectName(this.value)">
+        </div>
+        <div id="valuationPanel"></div>
+        <div id="activeContractTracker"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-clients" class="view">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+      <div><h2>قسم العملاء وطلبات الزبائن الخاصة</h2><p style="color:var(--muted);font-size:0.88rem;">اقبل طلب أحد العملاء، صمّم المبنى وفق شروطه الخاصة، ثم سلّمه لتحصل على مكافأة ضخمة.</p></div>
+      <button class="btn btn-blue" onclick="refreshClientRequests()">تحديث الطلبات</button>
+    </div>
+    <div class="cards-grid" id="clientsGrid"></div>
+  </section>
+
+  <section id="view-staff" class="view">
+    <div style="margin-bottom:14px;"><h2>نظام الموظفين وتعيين المهندسين</h2><p style="color:var(--muted);font-size:0.88rem;">عيّن مهندسين ومختصين ورقِّ مستواهم حتى المستوى 3 للحصول على خصومات دائمة وزيادة في قيمة المشاريع.</p></div>
+    <div class="cards-grid" id="staffGrid"></div>
+  </section>
+
+  <section id="view-lands" class="view">
+    <div style="margin-bottom:14px;"><h2>سوق الأراضي المتاحة للشراء</h2><p style="color:var(--muted);font-size:0.88rem;">اشترِ أراضي بمساحات ومواقع مختلفة لرفع القيمة السوقية لمبانيك.</p></div>
+    <div class="cards-grid" id="landsMarketGrid"></div>
+  </section>
+
+  <section id="view-resources" class="view">
+    <div style="margin-bottom:14px;"><h2>متجر مواد البناء والموارد</h2><p style="color:var(--muted);font-size:0.88rem;">تزود بالموارد اللازمة لتصميم المباني والأثاث والديكور الداخلي.</p></div>
+    <div class="cards-grid" id="resourcesShopGrid"></div>
+  </section>
+
+  <section id="view-market" class="view">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+      <div><h2>سوق العقارات الجاهزة (شراء وتطوير)</h2><p style="color:var(--muted);font-size:0.88rem;">اشترِ عقارات قائمة بسعر فرصة، ثم طوّرها وأعد بيعها بربح مضاعف.</p></div>
+      <button class="btn btn-blue" onclick="refreshFlipMarket()">تحديث العروض</button>
+    </div>
+    <div class="cards-grid" id="flipMarketGrid"></div>
+  </section>
+
+  <section id="view-portfolio" class="view">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+      <div><h2>مشاريعي وممتلكاتي</h2><p style="color:var(--muted);font-size:0.88rem;">إدارة جميع الأراضي والعقارات التي تملكها حالياً.</p></div>
+      <button class="btn btn-red" onclick="resetGame()">إعادة تعيين اللعبة</button>
+    </div>
+    <div class="cards-grid" id="portfolioGrid"></div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="sellModal">
+  <div class="modal">
+    <h2 style="color:var(--accent);margin-bottom:8px;">عروض المشترين</h2>
+    <p id="sellModalDesc" style="color:var(--muted);font-size:0.88rem;"></p>
+    <div id="offersList"></div>
+    <div style="margin-top:16px;text-align:left;"><button class="btn btn-outline" onclick="closeSellModal()">إغلاق</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// --- SLEEK FLAT VECTOR SVG ICON LIBRARY (Matching Screenshot Style) ---
+const SVG_PATHS = {
+  cube:     '<path fill="currentColor" d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.2L18.5 7.8 12 11.4 5.5 7.8 12 4.2zM5 9.6l6 3.3v6.5l-6-3.3V9.6zm14 6.5l-6 3.3v-6.5l6-3.3v6.5z"/>',
+  box:      '<path fill="currentColor" d="M21 8l-9-5-9 5v8l9 5 9-5V8zm-9-2.7L17.4 8 12 10.7 6.6 8 12 5.3zM5 9.7l6 3v6.1l-6-3V9.7zm14 6.1l-6 3v-6.1l6-3v6.1z"/>',
+  crown:    '<path fill="currentColor" d="M5 16L3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5zm0 2h14v2H5v-2z"/>',
+  car:      '<path fill="currentColor" d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11h1a1 1 0 011 1v5a1 1 0 01-1 1h-1a1 1 0 01-1-1v-1H6v1a1 1 0 01-1 1H4a1 1 0 01-1-1v-5a1 1 0 011-1h1zm2.5 3a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm9 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/>',
+  building: '<path fill="currentColor" d="M4 21V5a2 2 0 012-2h12a2 2 0 012 2v16h-6v-4h-4v4H4zm4-14v2h2V7H8zm6 0v2h2V7h-2zm-6 4v2h2v-2H8zm6 0v2h2v-2h-2z"/>',
+  house:    '<path fill="currentColor" d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/>',
+  wall:     '<path fill="currentColor" d="M3 4h18v4H3V4zm0 6h8v4H3v-4zm10 0h8v4h-8v-4zM3 16h18v4H3v-4z"/>',
+  window:   '<path fill="currentColor" d="M4 4h16v16H4V4zm2 2v5h5V6H6zm7 0v5h5V6h-5zM6 13v5h5v-5H6zm7 0v5h5v-5h-5z"/>',
+  door:     '<path fill="currentColor" d="M6 3h12v18H6V3zm10 8a1 1 0 100 2 1 1 0 000-2z"/>',
+  stairs:   '<path fill="currentColor" d="M4 18h4v-4h4v-4h4V6h4v14H4v-2z"/>',
+  bed:      '<path fill="currentColor" d="M3 7v11h2v-3h14v3h2v-6a3 3 0 00-3-3h-6V7H3zm3 2h4v3H6V9z"/>',
+  sofa:     '<path fill="currentColor" d="M4 10a3 3 0 013-3h10a3 3 0 013 3v2a2 2 0 012 2v4h-2v-1H4v1H2v-4a2 2 0 012-2v-2z"/>',
+  desk:     '<path fill="currentColor" d="M3 6h18v4H3V6zm2 6h2v7H5v-7zm12 0h2v7h-2v-7z"/>',
+  tree:     '<path fill="currentColor" d="M12 2L6 10h3l-3 6h5v5h2v-5h5l-3-6h3L12 2z"/>',
+  pool:     '<path fill="currentColor" d="M3 15c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2v3c-2 0-2-2-4-2s-2 2-4 2-2-2-4-2-2 2-4 2v-3zm0-6h18v3H3V9z"/>',
+  spark:    '<path fill="currentColor" d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/>',
+  tv:       '<path fill="currentColor" d="M3 5h18v12H3V5zm5 14h8v2H8v-2z"/>',
+  frame:    '<path fill="currentColor" d="M4 4h16v16H4V4zm2 2v12h12V6H6zm3 9l2.5-3 2 2.5L16 11l2 4H9z"/>',
+  flame:    '<path fill="currentColor" d="M12 2c3 4 6 7 6 11a6 6 0 11-12 0c0-3 2-6 4-8 0 2 1 3 2 3 0-2 0-4 0-6z"/>',
+  trash:    '<path fill="currentColor" d="M6 7h12l-1 14H7L6 7zm3-4h6v2H9V3z"/>',
+  users:    '<path fill="currentColor" d="M9 11a4 4 0 100-8 4 4 0 000 8zm7 1a3 3 0 100-6 3 3 0 000 6zM2 20c0-3.3 3.1-6 7-6s7 2.7 7 6H2zm14.5-5c2.6.4 4.5 2.2 4.5 5h-4a6 6 0 00-.5-5z"/>',
+  helmet:   '<path fill="currentColor" d="M12 4a8 8 0 00-8 8v2H2v2h20v-2h-2v-2a8 8 0 00-8-8z"/>',
+  globe:    '<path fill="currentColor" d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1 17.9A8 8 0 014.1 13H8c.3 2.5 1.3 4.8 3 6.9zm0-8.9H4.1A8 8 0 0111 4.1V11zm2 0V4.1A8 8 0 0119.9 11H13zm0 2h6.9A8 8 0 0113 19.9V13z"/>',
+  coin:     '<path fill="currentColor" d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-1H9v-2h4v-1h-2a2 2 0 01-2-2V9a2 2 0 012-2V6h2v1h2v2h-4v1h2a2 2 0 012 2v2a2 2 0 01-2 2v1z"/>',
+  star:     '<path fill="currentColor" d="M12 2l3.1 6.3L22 9.3l-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2z"/>',
+  list:     '<path fill="currentColor" d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z"/>',
+  music:    '<path fill="currentColor" d="M12 3v10.6A4 4 0 1014 17V7h4V3h-6z"/>',
+  heli:     '<path fill="currentColor" d="M3 6h18v2h-8v3h4a3 3 0 013 3v3h-2v-1H6v1H4v-3a3 3 0 013-3h4V8H3V6z"/>'
+};
+
+function svg(name) {
+  return `<svg viewBox="0 0 24 24">${SVG_PATHS[name] || SVG_PATHS.cube}</svg>`;
+}
+function badge(name, color = 'c-orange', size = 'ico-md') {
+  return `<span class="ico-badge ${size} ${color}">${svg(name)}</span>`;
+}
+
+const MAX_FLOORS = Infinity;
+const GLOW_ITEMS = new Set(['pool', 'fountain', 'glass_wall', 'chandelier', 'crystal_lamp', 'cinema_tv', 'fireplace']);
+
+const STAFF_ROLES = [
+  { id: 'architect', name: 'مهندس معماري أول', icon: 'building', color: 'c-orange', maxLevel: 3, costs: [35000, 85000, 180000], desc: 'يرفع القيمة السوقية لجميع المباني بنسبة +10% لكل مستوى.', effectText: lvl => lvl === 0 ? 'غير معيّن' : `قيمة المباني +${lvl * 10}%` },
+  { id: 'interior', name: 'مصمم ديكور داخلي', icon: 'sofa', color: 'c-purple', maxLevel: 3, costs: [30000, 75000, 160000], desc: 'يضاعف قيمة الأثاث والديكور الداخلي بنسبة +15% لكل مستوى.', effectText: lvl => lvl === 0 ? 'غير معيّن' : `قيمة الديكور +${lvl * 15}%` },
+  { id: 'structural', name: 'مهندس إنشائي', icon: 'helmet', color: 'c-cyan', maxLevel: 3, costs: [28000, 70000, 150000], desc: 'يقلل تكلفة إضافة الطوابق الجديدة بنسبة -15% لكل مستوى.', effectText: lvl => lvl === 0 ? 'غير معيّن' : `خصم الطوابق -${lvl * 15}%` },
+  { id: 'procurement', name: 'مدير مشتريات وموارد', icon: 'box', color: 'c-blue', maxLevel: 3, costs: [25000, 65000, 140000], desc: 'يمنحك خصماً دائماً على شراء مواد البناء بنسبة -10% لكل مستوى.', effectText: lvl => lvl === 0 ? 'غير معيّن' : `خصم الموارد -${lvl * 10}%` },
+  { id: 'broker', name: 'وسيط عقاري محترف', icon: 'crown', color: 'c-gold', maxLevel: 3, costs: [40000, 95000, 210000], desc: 'يرفع عروض المشترين ومكافآت طلبات العملاء بنسبة +12% لكل مستوى.', effectText: lvl => lvl === 0 ? 'غير معيّن' : `عروض البيع والعملاء +${lvl * 12}%` }
+];
+
+const RESOURCES = {
+  wood:   { name: 'خشب', icon: 'box', color: 'c-orange', price: 120, desc: 'للأرضيات والأثاث والبيوت الدافئة' },
+  brick:  { name: 'طوب وإسمنت', icon: 'wall', color: 'c-red', price: 180, desc: 'أساس الجدران والغرف والمباني' },
+  glass:  { name: 'زجاج وفولاذ', icon: 'cube', color: 'c-cyan', price: 320, desc: 'للشركات والأبراج والشاشات الحديثة' },
+  marble: { name: 'رخام فاخر', icon: 'building', color: 'c-blue', price: 550, desc: 'للفلل الفخمة والقصور الملكية' },
+  gold:   { name: 'ديكور ملكي', icon: 'crown', color: 'c-gold', price: 1200, desc: 'للثريات والتحف والأثاث الملكي' }
+};
+
+const BUILD_CATEGORIES = [
+  { id: 'structure', name: 'هيكل' },
+  { id: 'rooms', name: 'غرف ومكاتب' },
+  { id: 'luxury', name: 'حدائق وفخامة' },
+  { id: 'action', name: 'أدوات' }
+];
+
+const DECOR_CATEGORIES = [
+  { id: 'furniture', name: 'أثاث' },
+  { id: 'decor', name: 'ديكور وإضاءة' },
+  { id: 'decor_action', name: 'إزالة' }
+];
+
+const BUILD_TOOLS = [
+  { id: 'wall', cat: 'structure', name: 'جدار طوب', icon: 'wall', color: 'c-orange', bg: '#2b1810', cost: { brick: 1 }, value: 600, score: 3 },
+  { id: 'marble_wall', cat: 'structure', name: 'جدار رخام', icon: 'building', color: 'c-blue', bg: '#162033', cost: { marble: 1 }, value: 1800, score: 8 },
+  { id: 'glass_wall', cat: 'structure', name: 'واجهة زجاج', icon: 'window', color: 'c-cyan', bg: '#0c2738', cost: { glass: 1 }, value: 1300, score: 6 },
+  { id: 'wood_floor', cat: 'structure', name: 'أرضية خشب', icon: 'box', color: 'c-orange', bg: '#261a12', cost: { wood: 1 }, value: 450, score: 2 },
+  { id: 'marble_floor', cat: 'structure', name: 'أرضية رخام', icon: 'cube', color: 'c-blue', bg: '#1c2434', cost: { marble: 1 }, value: 1400, score: 6 },
+  { id: 'door', cat: 'structure', name: 'بوابة رئيسية', icon: 'door', color: 'c-gold', bg: '#2a2110', cost: { wood: 1, brick: 1 }, value: 1100, score: 5 },
+  { id: 'stairs', cat: 'structure', name: 'درج / سلم', icon: 'stairs', color: 'c-cyan', bg: '#14242b', cost: { wood: 2, brick: 1 }, value: 1900, score: 8 },
+  { id: 'bedroom', cat: 'rooms', name: 'غرفة نوم', icon: 'bed', color: 'c-purple', bg: '#1f1636', cost: { wood: 2, brick: 1 }, value: 1800, score: 7 },
+  { id: 'living', cat: 'rooms', name: 'صالة فاخرة', icon: 'sofa', color: 'c-purple', bg: '#26173d', cost: { wood: 2, marble: 1 }, value: 2800, score: 10 },
+  { id: 'kitchen', cat: 'rooms', name: 'مطبخ حديث', icon: 'flame', color: 'c-orange', bg: '#2b1914', cost: { brick: 2, glass: 1 }, value: 2200, score: 8 },
+  { id: 'office', cat: 'rooms', name: 'مكتب إداري', icon: 'desk', color: 'c-cyan', bg: '#0f2830', cost: { glass: 2, wood: 1 }, value: 2600, score: 9 },
+  { id: 'meeting', cat: 'rooms', name: 'قاعة اجتماعات', icon: 'users', color: 'c-blue', bg: '#12223a', cost: { glass: 2, marble: 1 }, value: 3800, score: 13 },
+  { id: 'elevator', cat: 'rooms', name: 'مصعد ذكي', icon: 'cube', color: 'c-cyan', bg: '#152533', cost: { glass: 2, brick: 2 }, value: 3200, score: 11 },
+  { id: 'garden', cat: 'luxury', name: 'حديقة وأشجار', icon: 'tree', color: 'c-green', bg: '#0e291e', cost: { wood: 1 }, value: 900, score: 5 },
+  { id: 'pool', cat: 'luxury', name: 'مسبح فاخر', icon: 'pool', color: 'c-cyan', bg: '#0b2c3b', cost: { marble: 1, glass: 1 }, value: 4200, score: 15 },
+  { id: 'fountain', cat: 'luxury', name: 'نافورة ملكية', icon: 'spark', color: 'c-blue', bg: '#102642', cost: { marble: 2, gold: 1 }, value: 7500, score: 22 },
+  { id: 'parking', cat: 'luxury', name: 'موقف سيارات', icon: 'car', color: 'c-cyan', bg: '#16202c', cost: { brick: 2 }, value: 1500, score: 6 },
+  { id: 'helipad', cat: 'luxury', name: 'مهبط هليكوبتر', icon: 'heli', color: 'c-gold', bg: '#262111', cost: { glass: 3, gold: 2 }, value: 14000, score: 35 },
+  { id: 'chandelier', cat: 'luxury', name: 'قبة ذهبية', icon: 'crown', color: 'c-gold', bg: '#2e240e', cost: { gold: 1, marble: 1 }, value: 6500, score: 20 },
+  { id: 'demolish', cat: 'action', name: 'هدم البناء', icon: 'trash', color: 'c-red', bg: '#301318', cost: {}, value: 0, score: 0 }
+];
+
+const DECOR_TOOLS = [
+  { id: 'sofa', cat: 'furniture', name: 'كنب مودرن', icon: 'sofa', color: 'c-purple', cost: { wood: 1 }, value: 1100, score: 6 },
+  { id: 'bed_royal', cat: 'furniture', name: 'سرير ملكي', icon: 'bed', color: 'c-gold', cost: { wood: 2, gold: 1 }, value: 3800, score: 14 },
+  { id: 'dining', cat: 'furniture', name: 'طاولة طعام', icon: 'desk', color: 'c-orange', cost: { wood: 2 }, value: 1400, score: 7 },
+  { id: 'desk_pc', cat: 'furniture', name: 'مكتب حاسوب', icon: 'tv', color: 'c-cyan', cost: { wood: 1, glass: 1 }, value: 1900, score: 8 },
+  { id: 'bookshelf', cat: 'furniture', name: 'مكتبة كتب', icon: 'list', color: 'c-orange', cost: { wood: 2 }, value: 1500, score: 7 },
+  { id: 'piano', cat: 'furniture', name: 'بيانو كلاسيكي', icon: 'music', color: 'c-gold', cost: { wood: 2, gold: 1 }, value: 5200, score: 18 },
+  { id: 'carpet', cat: 'decor', name: 'سجادة فاخرة', icon: 'frame', color: 'c-red', cost: { wood: 1 }, value: 950, score: 5 },
+  { id: 'artwork', cat: 'decor', name: 'لوحة فنية', icon: 'frame', color: 'c-gold', cost: { gold: 1 }, value: 3400, score: 13 },
+  { id: 'plant', cat: 'decor', name: 'نباتات زينة', icon: 'tree', color: 'c-green', cost: { wood: 1 }, value: 750, score: 4 },
+  { id: 'crystal_lamp', cat: 'decor', name: 'ثريا كريستال', icon: 'spark', color: 'c-cyan', cost: { glass: 1, gold: 1 }, value: 4800, score: 17 },
+  { id: 'cinema_tv', cat: 'decor', name: 'شاشة سينما', icon: 'tv', color: 'c-blue', cost: { glass: 2 }, value: 2400, score: 10 },
+  { id: 'fireplace', cat: 'decor', name: 'مدفأة فخمة', icon: 'flame', color: 'c-orange', cost: { brick: 1, marble: 1 }, value: 3100, score: 12 },
+  { id: 'jacuzzi', cat: 'decor', name: 'جاكوزي داخلي', icon: 'pool', color: 'c-cyan', cost: { marble: 2, glass: 1 }, value: 4600, score: 16 },
+  { id: 'remove_decor', cat: 'decor_action', name: 'إزالة الأثاث', icon: 'trash', color: 'c-red', cost: {}, value: 0, score: 0 }
+];
+
+const LAND_TEMPLATES = [
+  { id: 'l1', name: 'أرض سكنية هادئة', icon: 'house', color: 'c-green', size: 8, price: 25000, mult: 1.15, desc: 'مثالية لبناء بيت عائلي من طابق أو طابقين (8×8).' },
+  { id: 'l2', name: 'أرض حي الفلل الراقي', icon: 'building', color: 'c-cyan', size: 10, price: 65000, mult: 1.35, desc: 'موقع راقٍ يرفع قيمة الفلل والمسابح (10×10).' },
+  { id: 'l3', name: 'أرض وسط المدينة التجاري', icon: 'cube', color: 'c-blue', size: 10, price: 95000, mult: 1.5, desc: 'ممتازة لمقرات الشركات والأبراج متعددة الطوابق (10×10).' },
+  { id: 'l4', name: 'أرض مطلة على البحر', icon: 'globe', color: 'c-cyan', size: 12, price: 160000, mult: 1.75, desc: 'إطلالة ساحرة تجذب الأثرياء والمستثمرين (12×12).' },
+  { id: 'l5', name: 'أرض القصر الملكي', icon: 'crown', color: 'c-gold', size: 14, price: 320000, mult: 2.2, desc: 'أكبر مساحة وأعلى قيمة سوقية لبناء القصور الضخمة (14×14).' }
+];
+
+const PROJECT_LABELS = { house: 'بيت سكني', villa: 'فيلا فاخرة', palace: 'قصر ملكي', company: 'مقر شركة / برج', general: 'مبنى عام / مجمع' };
+
+const CLIENT_TEMPLATES = [
+  { id: 'c1', client: 'عائلة المنصور', icon: 'house', color: 'c-green', title: 'بيت عائلي دافئ ومؤثث', desc: 'نبحث عن بيت سكني جميل مع حديقة ومجلس مجهز بشاشة سينما.', reqType: 'house', minFloors: 1, reqs: [{ kind: 'build', id: 'bedroom', count: 2, label: 'غرفة نوم (×2)' }, { kind: 'build', id: 'garden', count: 2, label: 'حديقة وأشجار (×2)' }, { kind: 'decor', id: 'sofa', count: 1, label: 'كنب مودرن (×1)' }, { kind: 'decor', id: 'cinema_tv', count: 1, label: 'شاشة سينما (×1)' }], reward: 85000, repBonus: 1 },
+  { id: 'c2', client: 'رجل الأعمال طارق', icon: 'car', color: 'c-cyan', title: 'فيلا فاخرة من طابقين مع مسبح', desc: 'أريد فيلا راقية بدورين، تضم مسبحاً فاخراً وجاكوزي داخلي ودرجاً.', reqType: 'villa', minFloors: 2, reqs: [{ kind: 'build', id: 'pool', count: 1, label: 'مسبح فاخر (×1)' }, { kind: 'build', id: 'stairs', count: 1, label: 'درج / سلم (×1)' }, { kind: 'decor', id: 'jacuzzi', count: 1, label: 'جاكوزي داخلي (×1)' }, { kind: 'decor', id: 'dining', count: 1, label: 'طاولة طعام (×1)' }], reward: 195000, repBonus: 2 },
+  { id: 'c3', client: 'شركة آفاق للتقنية', icon: 'building', color: 'c-blue', title: 'برج إداري حديث (3 طوابق)', desc: 'نحتاج مقراً من 3 طوابق بواجهات زجاجية ومصعد ومكاتب حاسوب.', reqType: 'company', minFloors: 3, reqs: [{ kind: 'build', id: 'glass_wall', count: 6, label: 'واجهة زجاج (×6)' }, { kind: 'build', id: 'elevator', count: 1, label: 'مصعد ذكي (×1)' }, { kind: 'build', id: 'meeting', count: 1, label: 'قاعة اجتماعات (×1)' }, { kind: 'decor', id: 'desk_pc', count: 3, label: 'مكتب حاسوب (×3)' }], reward: 310000, repBonus: 3 },
+  { id: 'c4', client: 'الأميرة سارة', icon: 'crown', color: 'c-gold', title: 'قصر ملكي استثنائي', desc: 'أرغب بقصر فخم يحتوي على نافورة ملكية وبيانو كلاسيكي ومهبط هليكوبتر.', reqType: 'palace', minFloors: 2, reqs: [{ kind: 'build', id: 'fountain', count: 1, label: 'نافورة ملكية (×1)' }, { kind: 'build', id: 'helipad', count: 1, label: 'مهبط هليكوبتر (×1)' }, { kind: 'decor', id: 'piano', count: 1, label: 'بيانو كلاسيكي (×1)' }, { kind: 'decor', id: 'crystal_lamp', count: 2, label: 'ثريا كريستال (×2)' }], reward: 540000, repBonus: 4 }
+];
+
+let state = null, designMode = 'build', selectedCat = 'structure', selectedTool = 'wall', isMouseDown = false;
+let flipMarketOffers = [], availableClients = [];
+let is3DMode = false, isNightMode = false, cellSize = 42, undoStack = [], redoStack = [];
+
+function defaultStaff() { return { architect: 0, interior: 0, structural: 0, procurement: 0, broker: 0 }; }
+function migratePlot(p) {
+  if (!p.floors) { p.floors = [p.grid || Array(p.size * p.size).fill(null)]; delete p.grid; }
+  if (!p.decorFloors || p.decorFloors.length !== p.floors.length) p.decorFloors = p.floors.map((_, i) => (p.decorFloors && p.decorFloors[i]) ? p.decorFloors[i] : Array(p.size * p.size).fill(null));
+  if (typeof p.currentFloor !== 'number' || p.currentFloor >= p.floors.length) p.currentFloor = 0;
+  return p;
+}
+function createDefaultState() {
+  const fp = { uid: 'plot_' + Date.now(), name: 'أرضي الأولى', projectName: 'بيتي الأول', type: 'house', size: 8, basePrice: 25000, mult: 1.15, floors: [Array(64).fill(null)], decorFloors: [Array(64).fill(null)], currentFloor: 0 };
+  return { money: 150000, reputation: 1, soldCount: 0, completedContracts: 0, activeContract: null, staff: defaultStaff(), resources: { wood: 45, brick: 40, glass: 18, marble: 12, gold: 4 }, plots: [fp], activePlotId: fp.uid };
+}
+function loadState() {
+  try {
+    const saved = localStorage.getItem('architect_empire_ar_v1');
+    if (saved) {
+      state = JSON.parse(saved);
+      if (state.plots) state.plots = state.plots.map(migratePlot);
+      if (!state.staff) state.staff = defaultStaff();
+    } else state = createDefaultState();
+  } catch (e) { state = createDefaultState(); }
+  if (!state.plots || !state.plots.length) state = createDefaultState();
+}
+function saveState() { try { localStorage.setItem('architect_empire_ar_v1', JSON.stringify(state)); } catch (e) {} }
+function resetGame() {
+  if (!confirm('هل أنت متأكد من إعادة تعيين اللعبة والبدء من جديد؟')) return;
+  localStorage.removeItem('architect_empire_ar_v1');
+  state = createDefaultState(); undoStack = []; redoStack = [];
+  refreshFlipMarket(); refreshClientRequests(); renderAll(); showToast('تمت إعادة تعيين اللعبة بنجاح!');
+}
+function formatMoney(n) { return Math.round(n).toLocaleString('en-US') + ' ﷼'; }
+function showToast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function initStaticIcons() {
+  document.getElementById('brandLogo').innerHTML = badge('crown', 'c-gold', 'ico-md');
+  document.getElementById('modeBuildBtn').innerHTML = `<span class="ico-inline">${svg('building')}</span> البناء والهيكل`;
+  document.getElementById('modeDecorBtn').innerHTML = `<span class="ico-inline">${svg('sofa')}</span> الديكور والأثاث`;
+  const navItems = [
+    { id: 'designer', label: 'استوديو التصميم', icon: 'cube', active: true },
+    { id: 'clients', label: 'طلبات العملاء', icon: 'users' },
+    { id: 'staff', label: 'الموظفون والمهندسون', icon: 'helmet' },
+    { id: 'lands', label: 'سوق الأراضي', icon: 'globe' },
+    { id: 'resources', label: 'متجر الموارد', icon: 'box' },
+    { id: 'market', label: 'العقارات الجاهزة', icon: 'building' },
+    { id: 'portfolio', label: 'ممتلكاتي', icon: 'list' }
+  ];
+  document.getElementById('mainNav').innerHTML = navItems.map(n =>
+    `<button class="tab-btn ${n.active ? 'active' : ''}" onclick="switchTab('${n.id}', this)"><span class="ico-inline">${svg(n.icon)}</span>${n.label}</button>`
+  ).join('');
+}
+
+function switchTab(tabId, btnEl) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  document.getElementById('view-' + tabId).classList.add('active');
+  renderAll();
+}
+
+function toggle3DView() { is3DMode = !is3DMode; document.getElementById('btn3D').classList.toggle('active', is3DMode); document.getElementById('buildGrid').classList.toggle('iso-3d', is3DMode); }
+function toggleNightMode() { isNightMode = !isNightMode; document.getElementById('btnNight').classList.toggle('active', isNightMode); document.getElementById('gridWrapper').classList.toggle('night-mode', isNightMode); }
+function changeZoom(delta) {
+  cellSize = Math.max(28, Math.min(54, cellSize + delta));
+  document.documentElement.style.setProperty('--cell-size', cellSize + 'px');
+  const p = getActivePlot(); if (p) document.getElementById('buildGrid').style.gridTemplateColumns = `repeat(${p.size}, ${cellSize}px)`;
+}
+
+function pushUndoSnapshot() {
+  const p = getActivePlot(); if (!p) return;
+  undoStack.push({ plotUid: p.uid, floor: p.currentFloor, base: [...p.floors[p.currentFloor]], decor: [...p.decorFloors[p.currentFloor]] });
+  if (undoStack.length > 30) undoStack.shift(); redoStack = [];
+}
+function undoAction() {
+  if (!undoStack.length) { showToast('لا توجد خطوات للتراجع.'); return; }
+  const s = undoStack.pop(), p = state.plots.find(x => x.uid === s.plotUid); if (!p) return;
+  redoStack.push({ plotUid: p.uid, floor: s.floor, base: [...p.floors[s.floor]], decor: [...p.decorFloors[s.floor]] });
+  p.currentFloor = s.floor; p.floors[s.floor] = s.base; p.decorFloors[s.floor] = s.decor; saveState(); renderDesigner();
+}
+function redoAction() {
+  if (!redoStack.length) { showToast('لا توجد خطوات للإعادة.'); return; }
+  const s = redoStack.pop(), p = state.plots.find(x => x.uid === s.plotUid); if (!p) return;
+  undoStack.push({ plotUid: p.uid, floor: s.floor, base: [...p.floors[s.floor]], decor: [...p.decorFloors[s.floor]] });
+  p.currentFloor = s.floor; p.floors[s.floor] = s.base; p.decorFloors[s.floor] = s.decor; saveState(); renderDesigner();
+}
+
+function applyStarterBlueprint() {
+  const p = getActivePlot(); if (!p) return;
+  if (state.resources.brick < 10 || state.resources.wood < 6) { showToast('تحتاج إلى 10 طوب و6 خشب لتطبيق المخطط الجاهز.'); return; }
+  pushUndoSnapshot(); state.resources.brick -= 10; state.resources.wood -= 6;
+  const s = p.size, g = p.floors[p.currentFloor];
+  for (let r = 1; r < s - 1; r++) for (let c = 1; c < s - 1; c++) {
+    const idx = r * s + c;
+    g[idx] = (r === 1 || r === s - 2 || c === 1 || c === s - 2) ? ((r === s - 2 && c === Math.floor(s / 2)) ? 'door' : 'wall') : 'wood_floor';
+  }
+  saveState(); renderStats(); renderDesigner(); showToast('تم تطبيق مخطط معماري جاهز.');
+}
+
+function setDesignMode(mode) {
+  designMode = mode;
+  document.getElementById('modeBuildBtn').className = 'mode-btn ' + (mode === 'build' ? 'active-build' : '');
+  document.getElementById('modeDecorBtn').className = 'mode-btn ' + (mode === 'decor' ? 'active-decor' : '');
+  selectedCat = mode === 'build' ? 'structure' : 'furniture';
+  selectedTool = mode === 'build' ? 'wall' : 'sofa';
+  renderTools();
+}
+
+function getActivePlot() {
+  let p = state.plots.find(x => x.uid === state.activePlotId);
+  if (!p && state.plots.length) { p = state.plots[0]; state.activePlotId = p.uid; }
+  return migratePlot(p);
+}
+function selectPlot(uid) { state.activePlotId = uid; saveState(); renderDesigner(); }
+function updateProjectType(val) { const p = getActivePlot(); if (p) { p.type = val; saveState(); renderValuation(); } }
+function updateProjectName(val) { const p = getActivePlot(); if (p) { p.projectName = val; saveState(); } }
+function getStaffLevel(id) { return (state.staff && state.staff[id]) ? state.staff[id] : 0; }
+
+function hireOrUpgradeStaff(roleId) {
+  const role = STAFF_ROLES.find(r => r.id === roleId); if (!role) return;
+  const lvl = getStaffLevel(roleId); if (lvl >= role.maxLevel) return;
+  const cost = role.costs[lvl];
+  if (state.money < cost) { showToast(`رصيدك غير كافٍ! تحتاج إلى ${formatMoney(cost)}.`); return; }
+  state.money -= cost; state.staff[roleId] = lvl + 1;
+  saveState(); refreshClientRequests(); renderAll();
+  showToast(`تم ${lvl === 0 ? 'تعيين' : 'ترقية'} ${role.name} إلى المستوى ${lvl + 1}.`);
+}
+
+function renderStaffView() {
+  document.getElementById('staffGrid').innerHTML = STAFF_ROLES.map(r => {
+    const lvl = getStaffLevel(r.id), isMax = lvl >= r.maxLevel, nextCost = isMax ? 0 : r.costs[lvl];
+    const dots = Array.from({ length: r.maxLevel }, (_, i) => `<span class="dot ${i < lvl ? 'filled' : ''}"></span>`).join('');
+    return `<div class="item-card"><div>
+      <div class="card-head">${badge(r.icon, r.color, 'ico-lg')}<div><h3>${r.name}</h3><span class="badge">${lvl === 0 ? 'غير معيّن' : 'المستوى ' + lvl}</span></div></div>
+      <div class="level-dots">${dots}</div><p style="margin-top:8px;">${r.desc}</p>
+      <div style="margin-top:8px;font-size:0.84rem;color:var(--green);font-weight:600;">التأثير: ${r.effectText(lvl)}</div>
+    </div><div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border);">
+      ${isMax ? `<span style="color:var(--accent);font-weight:bold;">أعلى مستوى</span>` : `<span class="price-tag">${formatMoney(nextCost)}</span><button class="btn ${lvl === 0 ? 'btn-green' : ''}" onclick="hireOrUpgradeStaff('${r.id}')">${lvl === 0 ? 'تعيين' : 'ترقية'}</button>`}
+    </div></div>`;
+  }).join('');
+}
+
+function refreshClientRequests() {
+  const bm = 1 + getStaffLevel('broker') * 0.12;
+  availableClients = CLIENT_TEMPLATES.map(c => ({ ...c, reward: Math.round(c.reward * (1 + (state.reputation - 1) * 0.08) * bm) }));
+  renderClientsView();
+}
+function acceptClientContract(id) {
+  if (state.activeContract) { showToast('لديك طلب عميل نشط حالياً! سلّمه أو ألغِه أولاً.'); return; }
+  const c = availableClients.find(x => x.id === id); if (!c) return;
+  state.activeContract = JSON.parse(JSON.stringify(c)); saveState(); renderAll(); showToast(`تم قبول طلب "${c.client}".`);
+}
+function cancelActiveContract() { if (!confirm('إلغاء طلب العميل الحالي؟')) return; state.activeContract = null; saveState(); renderAll(); }
+function evaluateContract(plot, c) {
+  if (!plot || !c) return { allMet: false, checks: [] };
+  const bC = {}, dC = {};
+  plot.floors.forEach(g => g.forEach(id => { if (id) bC[id] = (bC[id] || 0) + 1; }));
+  plot.decorFloors.forEach(g => g.forEach(id => { if (id) dC[id] = (dC[id] || 0) + 1; }));
+  const checks = [
+    { label: `نوع المبنى: ${PROJECT_LABELS[c.reqType]}`, met: plot.type === c.reqType },
+    { label: `الطوابق: ${c.minFloors} على الأقل`, met: plot.floors.length >= c.minFloors }
+  ];
+  c.reqs.forEach(r => { const h = r.kind === 'build' ? (bC[r.id] || 0) : (dC[r.id] || 0); checks.push({ label: `${r.label} (${h}/${r.count})`, met: h >= r.count }); });
+  return { allMet: checks.every(x => x.met), checks };
+}
+function deliverActiveContract() {
+  const plot = getActivePlot(), c = state.activeContract; if (!plot || !c) return;
+  if (!evaluateContract(plot, c).allMet) return;
+  state.money += c.reward; state.reputation += c.repBonus; state.activeContract = null;
+  state.plots = state.plots.filter(p => p.uid !== plot.uid);
+  if (!state.plots.length) { const fb = { uid: 'plot_' + Date.now(), name: 'أرض جديدة', projectName: 'مشروع جديد', type: 'house', size: 8, basePrice: 15000, mult: 1.1, floors: [Array(64).fill(null)], decorFloors: [Array(64).fill(null)], currentFloor: 0 }; state.plots.push(fb); }
+  state.activePlotId = state.plots[0].uid; saveState(); refreshClientRequests(); renderAll();
+  showToast(`تم تسليم المشروع واستلام ${formatMoney(c.reward)}!`);
+}
+function renderActiveContractTracker() {
+  const box = document.getElementById('activeContractTracker'), c = state.activeContract;
+  if (!c) { box.innerHTML = ''; return; }
+  const ev = evaluateContract(getActivePlot(), c);
+  box.innerHTML = `<div class="contract-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><strong style="color:var(--accent);font-size:0.88rem;">طلب: ${c.client}</strong><button class="btn btn-outline" style="padding:2px 7px;font-size:0.72rem;" onclick="cancelActiveContract()">إلغاء</button></div>
+    <div style="font-size:0.8rem;color:var(--green);margin-bottom:6px;">المكافأة: <strong>${formatMoney(c.reward)}</strong></div>
+    ${ev.checks.map(ch => `<div class="req-item ${ch.met ? 'req-ok' : 'req-pending'}"><span>${ch.label}</span><strong>${ch.met ? 'تم' : '...'}</strong></div>`).join('')}
+    ${ev.allMet ? `<button class="btn btn-green" style="width:100%;margin-top:8px;justify-content:center;" onclick="deliverActiveContract()">تسليم المشروع للعميل</button>` : ''}
+  </div>`;
+}
+function renderClientsView() {
+  document.getElementById('clientsGrid').innerHTML = availableClients.map(c => {
+    const act = state.activeContract && state.activeContract.id === c.id;
+    return `<div class="item-card"><div>
+      <div class="card-head">${badge(c.icon, c.color, 'ico-lg')}<div><h3>${c.client}</h3><span class="badge">${PROJECT_LABELS[c.reqType]}</span></div></div>
+      <p style="margin-top:8px;color:var(--text);font-weight:600;">${c.title}</p><p>${c.desc}</p>
+      <ul style="margin-top:8px;padding-right:16px;font-size:0.8rem;color:var(--muted);line-height:1.6;"><li>طوابق: ${c.minFloors} على الأقل</li>${c.reqs.map(r => `<li>${r.label}</li>`).join('')}</ul>
+    </div><div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border);">
+      <div><div class="price-tag">${formatMoney(c.reward)}</div><div style="font-size:0.74rem;color:var(--accent);">+${c.repBonus} سمعة</div></div>
+      ${act ? `<button class="btn btn-blue" onclick="document.querySelectorAll('.tab-btn')[0].click();">متابعة</button>` : `<button class="btn btn-green" onclick="acceptClientContract('${c.id}')">قبول الطلب</button>`}
+    </div></div>`;
+  }).join('');
+}
+
+function getNewFloorCost(plot) { return Math.round(12000 * plot.floors.length * (1 - getStaffLevel('structural') * 0.15)); }
+function switchFloor(idx) { const p = getActivePlot(); if (p && idx >= 0 && idx < p.floors.length) { p.currentFloor = idx; saveState(); renderDesigner(); } }
+function addNewFloor() {
+  const p = getActivePlot(); if (!p || p.floors.length >= MAX_FLOORS) return;
+  const cost = getNewFloorCost(p); if (state.money < cost) { showToast(`تحتاج إلى ${formatMoney(cost)}.`); return; }
+  state.money -= cost; p.floors.push(Array(p.size * p.size).fill(null)); p.decorFloors.push(Array(p.size * p.size).fill(null)); p.currentFloor = p.floors.length - 1;
+  saveState(); renderStats(); renderDesigner(); showToast(`تم إنشاء الطابق رقم ${p.floors.length}.`);
+}
+function renderFloorBar() {
+  const p = getActivePlot();
+  let html = `<span style="font-size:0.8rem;color:var(--muted);margin-left:4px;">الطوابق:</span>`;
+  p.floors.forEach((_, i) => { html += `<button class="floor-btn ${i === p.currentFloor ? 'active' : ''}" onclick="switchFloor(${i})">${i === 0 ? 'الأرضي' : 'طابق ' + (i + 1)}</button>`; });
+  if (p.floors.length < MAX_FLOORS) html += `<button class="floor-add-btn" onclick="addNewFloor()">+ طابق (${formatMoney(getNewFloorCost(p))})</button>`;
+  document.getElementById('floorBar').innerHTML = html;
+}
+
+function calculateValuation(plot) {
+  if (!plot) return { totalValue: 0, decorScore: 0, synergy: 0, score: 0, count: 0, decorCount: 0, floorCount: 1 };
+  let bv = 0, dv = 0, score = 0, ds = 0, count = 0, dc = 0, c = {}, d = {};
+  plot.floors.forEach((g, fi) => g.forEach(id => { if (!id) return; const t = BUILD_TOOLS.find(x => x.id === id); if (!t) return; bv += t.value * (1 + fi * 0.08); score += t.score; count++; c[id] = (c[id] || 0) + 1; }));
+  plot.decorFloors.forEach((g, fi) => g.forEach(id => { if (!id) return; const t = DECOR_TOOLS.find(x => x.id === id); if (!t) return; dv += t.value * (1 + fi * 0.05); ds += t.score; score += t.score; dc++; d[id] = (d[id] || 0) + 1; }));
+  bv *= (1 + getStaffLevel('architect') * 0.10); dv *= (1 + getStaffLevel('interior') * 0.15);
+  let syn = 0;
+  if ((c.wall || c.marble_wall || c.glass_wall) && c.door) syn += 4000;
+  if (c.pool && c.garden) syn += 7000;
+  if (d.sofa && d.cinema_tv && d.carpet) syn += 9500;
+  if (d.bed_royal && d.artwork && d.crystal_lamp) syn += 12000;
+  if (plot.floors.length > 1 && (c.elevator || c.stairs)) syn += plot.floors.length * (c.elevator ? 7500 : 4000);
+  const tv = (plot.basePrice + (bv + dv + syn) * plot.mult) * (1 + (state.reputation - 1) * 0.06);
+  return { totalValue: tv, decorScore: ds, synergy: syn, score, count, decorCount: dc, floorCount: plot.floors.length };
+}
+
+function applyToolToCell(idx, snap = false) {
+  const plot = getActivePlot(); if (!plot) return;
+  const g = plot.floors[plot.currentFloor], dg = plot.decorFloors[plot.currentFloor];
+  if (designMode === 'decor') {
+    const t = DECOR_TOOLS.find(x => x.id === selectedTool); if (!t) return;
+    if (t.id === 'remove_decor') { if (!dg[idx]) return; if (snap) pushUndoSnapshot(); dg[idx] = null; saveState(); updateCellDOM(idx); renderValuation(); return; }
+    if (dg[idx] === t.id) return;
+    for (const [r, a] of Object.entries(t.cost)) if ((state.resources[r] || 0) < a) { showToast(`ينقصك ${RESOURCES[r].name}.`); isMouseDown = false; return; }
+    if (snap) pushUndoSnapshot();
+    for (const [r, a] of Object.entries(t.cost)) state.resources[r] -= a;
+    dg[idx] = t.id; saveState(); renderStats(); updateCellDOM(idx); renderValuation(); return;
+  }
+  const t = BUILD_TOOLS.find(x => x.id === selectedTool); if (!t) return;
+  if (t.id === 'demolish') { if (!g[idx] && !dg[idx]) return; if (snap) pushUndoSnapshot(); g[idx] = null; dg[idx] = null; saveState(); updateCellDOM(idx); renderValuation(); return; }
+  if (g[idx] === t.id) return;
+  for (const [r, a] of Object.entries(t.cost)) if ((state.resources[r] || 0) < a) { showToast(`ينقصك ${RESOURCES[r].name}.`); isMouseDown = false; return; }
+  if (snap) pushUndoSnapshot();
+  for (const [r, a] of Object.entries(t.cost)) state.resources[r] -= a;
+  g[idx] = t.id; saveState(); renderStats(); updateCellDOM(idx); renderValuation();
+}
+
+function updateCellDOM(idx) {
+  const plot = getActivePlot(), cell = document.querySelector(`.cell[data-idx="${idx}"]`); if (!cell) return;
+  const bId = plot.floors[plot.currentFloor][idx], dId = plot.decorFloors[plot.currentFloor][idx];
+  const isUp = plot.currentFloor > 0, hasB = isUp && Boolean(plot.floors[plot.currentFloor - 1][idx]);
+  cell.className = 'cell'; cell.innerHTML = ''; cell.style.background = ''; cell.style.color = '';
+  const bt = bId ? BUILD_TOOLS.find(x => x.id === bId) : null;
+  const dt = dId ? DECOR_TOOLS.find(x => x.id === dId) : null;
+
+  if (bt) {
+    cell.style.background = bt.bg; cell.classList.add('has-base');
+    if (!dt) { cell.classList.add(bt.color); cell.innerHTML = svg(bt.icon); }
+    else cell.innerHTML = `<span class="base-mini ${bt.color}">${svg(bt.icon)}</span><span class="decor-overlay ${dt.color}">${svg(dt.icon)}</span>`;
+  } else {
+    if (isUp) cell.classList.add(hasB ? 'below-hint' : 'upper-empty');
+    if (dt) cell.innerHTML = `<span class="decor-overlay ${dt.color}">${svg(dt.icon)}</span>`;
+  }
+  if ((bId && GLOW_ITEMS.has(bId)) || (dId && GLOW_ITEMS.has(dId))) cell.classList.add('glow-tile');
+  cell.title = [bt ? bt.name : '', dt ? dt.name : ''].filter(Boolean).join(' + ') || 'فارغ';
+}
+
+function clearCurrentFloor() {
+  const p = getActivePlot(); if (!p || !confirm('مسح الطابق الحالي؟')) return;
+  pushUndoSnapshot(); p.floors[p.currentFloor] = Array(p.size * p.size).fill(null); p.decorFloors[p.currentFloor] = Array(p.size * p.size).fill(null);
+  saveState(); renderDesigner();
+}
+
+function openSellModal() {
+  const p = getActivePlot(), val = calculateValuation(p);
+  if (val.count + val.decorCount < 3) { showToast('قم ببناء 3 عناصر على الأقل قبل البيع.'); return; }
+  const bm = 1 + getStaffLevel('broker') * 0.12;
+  document.getElementById('sellModalDesc').textContent = `القيمة المقدرة: ${formatMoney(val.totalValue)}`;
+  const buyers = [
+    { name: 'مستثمر عقاري سريع', mult: (0.94 + Math.random() * 0.1) * bm },
+    { name: 'عائلة ثرية', mult: (1.0 + Math.random() * 0.16) * bm },
+    { name: 'شركة تطوير كبرى', mult: (1.04 + Math.random() * 0.2) * bm }
+  ];
+  document.getElementById('offersList').innerHTML = buyers.map(b => {
+    const pr = Math.round(val.totalValue * b.mult);
+    return `<div class="offer-card"><strong>${b.name}</strong><div style="display:flex;align-items:center;gap:10px;"><span class="price-tag">${formatMoney(pr)}</span><button class="btn btn-green" onclick="acceptOffer(${pr})">بيع</button></div></div>`;
+  }).join('');
+  document.getElementById('sellModal').classList.add('open');
+}
+function closeSellModal() { document.getElementById('sellModal').classList.remove('open'); }
+function acceptOffer(pr) {
+  const p = getActivePlot(); state.money += pr; state.soldCount++; state.reputation = Math.max(state.reputation, 1 + Math.floor(state.soldCount / 2));
+  state.plots = state.plots.filter(x => x.uid !== p.uid);
+  if (!state.plots.length) state.plots.push({ uid: 'plot_' + Date.now(), name: 'أرض جديدة', projectName: 'مشروع جديد', type: 'house', size: 8, basePrice: 15000, mult: 1.1, floors: [Array(64).fill(null)], decorFloors: [Array(64).fill(null)], currentFloor: 0 });
+  state.activePlotId = state.plots[0].uid; saveState(); closeSellModal(); renderAll(); showToast(`تم البيع بمبلغ ${formatMoney(pr)}!`);
+}
+
+function getResourcePrice(k) { return Math.round(RESOURCES[k].price * (1 - getStaffLevel('procurement') * 0.10)); }
+function buyLand(id) {
+  const l = LAND_TEMPLATES.find(x => x.id === id); if (!l || state.money < l.price) { showToast('الرصيد غير كافٍ.'); return; }
+  state.money -= l.price;
+  const np = { uid: 'plot_' + Date.now(), name: l.name, projectName: l.name, type: l.size >= 14 ? 'palace' : (l.size >= 10 ? 'villa' : 'house'), size: l.size, basePrice: l.price, mult: l.mult, floors: [Array(l.size * l.size).fill(null)], decorFloors: [Array(l.size * l.size).fill(null)], currentFloor: 0 };
+  state.plots.push(np); state.activePlotId = np.uid; saveState(); renderAll(); showToast(`تم شراء "${l.name}".`);
+}
+function buyResource(k, q) {
+  const t = getResourcePrice(k) * q; if (state.money < t) { showToast('الرصيد غير كافٍ.'); return; }
+  state.money -= t; state.resources[k] = (state.resources[k] || 0) + q; saveState(); renderStats(); renderResourcesShop();
+}
+
+function generateRandomGrid(s, style) {
+  const g = Array(s * s).fill(null), w = style === 'company' ? 'glass_wall' : (style === 'villa' ? 'marble_wall' : 'wall'), f = style === 'villa' ? 'marble_floor' : 'wood_floor';
+  for (let r = 1; r < s - 1; r++) for (let c = 1; c < s - 1; c++) g[r * s + c] = (r === 1 || r === s - 2 || c === 1 || c === s - 2) ? ((r === s - 2 && c === Math.floor(s / 2)) ? 'door' : w) : f;
+  return g;
+}
+function refreshFlipMarket() {
+  flipMarketOffers = [
+    { id: 'f1', name: 'بيت جاهز للتأثيث', icon: 'house', color: 'c-orange', type: 'house', size: 8, price: 42000, mult: 1.25, desc: 'بيت بأرضيات خشبية جاهزة للتأثيث.', floors: [generateRandomGrid(8, 'house')] },
+    { id: 'f2', name: 'فيلا من طابقين', icon: 'building', color: 'c-cyan', type: 'villa', size: 10, price: 110000, mult: 1.45, desc: 'فيلا بهيكل رخامي من طابقين.', floors: [generateRandomGrid(10, 'villa'), generateRandomGrid(10, 'villa')] },
+    { id: 'f3', name: 'برج شركة (3 طوابق)', icon: 'cube', color: 'c-blue', type: 'company', size: 10, price: 165000, mult: 1.65, desc: 'واجهات زجاجية من 3 طوابق.', floors: [generateRandomGrid(10, 'company'), generateRandomGrid(10, 'company'), generateRandomGrid(10, 'company')] }
+  ];
+  renderFlipMarket();
+}
+function buyFlipProperty(id) {
+  const o = flipMarketOffers.find(x => x.id === id); if (!o || state.money < o.price) { showToast('الرصيد غير كافٍ.'); return; }
+  state.money -= o.price;
+  const np = { uid: 'plot_' + Date.now(), name: o.name, projectName: o.name, type: o.type, size: o.size, basePrice: o.price, mult: o.mult, floors: o.floors.map(g => [...g]), decorFloors: o.floors.map(() => Array(o.size * o.size).fill(null)), currentFloor: 0 };
+  state.plots.push(np); state.activePlotId = np.uid; flipMarketOffers = flipMarketOffers.filter(x => x.id !== id); saveState(); renderAll(); showToast(`تم شراء "${o.name}".`);
+}
+
+function renderStats() {
+  const hired = Object.values(state.staff || {}).filter(v => v > 0).length;
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat-pill money">${badge('coin', 'c-green', 'ico-sm')}<strong>${formatMoney(state.money)}</strong></div>
+    <div class="stat-pill">${badge('star', 'c-gold', 'ico-sm')}<strong>${state.reputation}</strong></div>
+    <div class="stat-pill">${badge('helmet', 'c-cyan', 'ico-sm')}<strong>${hired}/5</strong></div>
+    ${Object.entries(RESOURCES).map(([k, r]) => `<div class="stat-pill" title="${r.name}">${badge(r.icon, r.color, 'ico-sm')}<strong>${state.resources[k] || 0}</strong></div>`).join('')}
+  `;
+}
+
+function renderTools() {
+  const cats = designMode === 'build' ? BUILD_CATEGORIES : DECOR_CATEGORIES;
+  const list = designMode === 'build' ? BUILD_TOOLS : DECOR_TOOLS;
+  const ac = designMode === 'build' ? 'active' : 'active-purple', sc = designMode === 'build' ? 'selected' : 'selected-decor';
+  document.getElementById('catTabs').innerHTML = cats.map(c => `<button class="cat-btn ${c.id === selectedCat ? ac : ''}" onclick="selectedCat='${c.id}';renderTools();">${c.name}</button>`).join('');
+  document.getElementById('toolsGrid').innerHTML = list.filter(t => t.cat === selectedCat).map(t => {
+    const cs = Object.entries(t.cost).map(([k, v]) => `${RESOURCES[k].name} ${v}`).join(' • ') || 'مجاني';
+    return `<div class="tool-item ${t.id === selectedTool ? sc : ''}" onclick="selectedTool='${t.id}';renderTools();">${badge(t.icon, t.color, 'ico-md')}<span class="tool-name">${t.name}</span><span class="tool-cost">${cs}</span></div>`;
+  }).join('');
+}
+
+function renderDesigner() {
+  const p = getActivePlot();
+  document.getElementById('plotSelector').innerHTML = state.plots.map(x => `<option value="${x.uid}" ${x.uid === p.uid ? 'selected' : ''}>${x.projectName || x.name} (${x.size}×${x.size})</option>`).join('');
+  document.getElementById('projectType').value = p.type; document.getElementById('projectNameInput').value = p.projectName || '';
+  renderFloorBar();
+  const gEl = document.getElementById('buildGrid'); gEl.style.gridTemplateColumns = `repeat(${p.size}, ${cellSize}px)`; gEl.innerHTML = '';
+  for (let i = 0; i < p.size * p.size; i++) {
+    const c = document.createElement('div'); c.className = 'cell'; c.dataset.idx = i;
+    c.addEventListener('mousedown', e => { e.preventDefault(); isMouseDown = true; applyToolToCell(i, true); });
+    c.addEventListener('mouseenter', () => { if (isMouseDown) applyToolToCell(i, false); });
+    gEl.appendChild(c); updateCellDOM(i);
+  }
+  renderValuation();
+}
+
+function renderValuation() {
+  const p = getActivePlot(), v = calculateValuation(p);
+  document.getElementById('valuationPanel').innerHTML = `
+    <div class="metric-row"><span>النوع:</span><span class="badge">${PROJECT_LABELS[p.type]}</span></div>
+    <div class="metric-row"><span>الطوابق:</span><strong>${v.floorCount} / ∞</strong></div>
+    <div class="metric-row"><span>عناصر البناء:</span><strong>${v.count}</strong></div>
+    <div class="metric-row"><span>قطع الأثاث:</span><strong style="color:#c084fc;">${v.decorCount}</strong></div>
+    <div class="metric-row"><span>نقاط الإبداع:</span><strong style="color:var(--accent);">${v.score}</strong></div>
+    <div class="metric-row"><span>مكافأة التكامل:</span><strong style="color:var(--blue);">+${formatMoney(v.synergy)}</strong></div>
+    <div class="metric-row" style="font-size:0.98rem;padding-top:10px;"><span>القيمة المقدرة:</span><strong style="color:var(--green);">${formatMoney(v.totalValue)}</strong></div>`;
+  renderActiveContractTracker();
+}
+
+function renderLandsMarket() {
+  document.getElementById('landsMarketGrid').innerHTML = LAND_TEMPLATES.map(l => `
+    <div class="item-card"><div><div class="card-head">${badge(l.icon, l.color, 'ico-lg')}<div><h3>${l.name}</h3><span class="badge">${l.size}×${l.size} • ×${l.mult}</span></div></div><p style="margin-top:8px;">${l.desc}</p></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border);"><span class="price-tag">${formatMoney(l.price)}</span><button class="btn" onclick="buyLand('${l.id}')">شراء الأرض</button></div></div>`).join('');
+}
+
+function renderResourcesShop() {
+  document.getElementById('resourcesShopGrid').innerHTML = Object.entries(RESOURCES).map(([k, r]) => {
+    const up = getResourcePrice(k);
+    return `<div class="item-card"><div><div class="card-head">${badge(r.icon, r.color, 'ico-lg')}<div><h3>${r.name}</h3><span class="badge">المتوفر: ${state.resources[k] || 0}</span></div></div><p style="margin-top:8px;">${r.desc}</p></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border);"><button class="btn btn-outline" onclick="buyResource('${k}', 10)">+10 (${formatMoney(up*10)})</button><button class="btn" onclick="buyResource('${k}', 50)">+50 (${formatMoney(up*50)})</button></div></div>`;
+  }).join('');
+}
+
+function renderFlipMarket() {
+  const g = document.getElementById('flipMarketGrid');
+  if (!flipMarketOffers.length) { g.innerHTML = '<p style="color:var(--muted);">تم شراء جميع العروض. اضغط تحديث العروض.</p>'; return; }
+  g.innerHTML = flipMarketOffers.map(o => `<div class="item-card"><div><div class="card-head">${badge(o.icon, o.color, 'ico-lg')}<div><h3>${o.name}</h3><span class="badge">${o.size}×${o.size} • ${o.floors.length} طوابق</span></div></div><p style="margin-top:8px;">${o.desc}</p></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border);"><span class="price-tag">${formatMoney(o.price)}</span><button class="btn btn-blue" onclick="buyFlipProperty('${o.id}')">شراء للتطوير</button></div></div>`).join('');
+}
+
+function renderPortfolio() {
+  document.getElementById('portfolioGrid').innerHTML = state.plots.map(p => {
+    const v = calculateValuation(p);
+    return `<div class="item-card"><div><div class="card-head">${badge('building', 'c-orange', 'ico-lg')}<div><h3>${p.projectName || p.name}</h3><span class="badge">${PROJECT_LABELS[p.type]} • ${p.floors.length} طوابق</span></div></div>
+      <div style="margin-top:10px;">القيمة المقدرة: <strong style="color:var(--green);">${formatMoney(v.totalValue)}</strong></div></div>
+      <button class="btn" onclick="state.activePlotId='${p.uid}';document.querySelectorAll('.tab-btn')[0].click();">فتح في الاستوديو</button></div>`;
+  }).join('');
+}
+
+function renderAll() {
+  renderStats(); renderTools(); renderDesigner(); renderClientsView();
+  renderStaffView(); renderLandsMarket(); renderResourcesShop(); renderFlipMarket(); renderPortfolio();
+}
+
+window.addEventListener('mouseup', () => { isMouseDown = false; });
+window.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoAction(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redoAction(); }
+});
+
+</script>
+<script>
+const FH=1.2, SLAB=0.08;
+let fill,renderer,scene,camera,controls,hemi,sun,plotGroup,envGroup,ghost,ghostMesh,ghostLine;
+let cellGroups={},floorGroups=[],lastPlotUid=null,orbitMode=false,topView=false,showUpper=false,envSize=0,lastCell=-1;
+const rotors=[],glowMats=[],matCache={},geoCache={},nightLights=[];
+const GLOW_COL={pool:'#38bdf8',fountain:'#7dd3fc',glass_wall:'#67e8f9',chandelier:'#ffd27a',crystal_lamp:'#a5f3fc',cinema_tv:'#60a5fa',fireplace:'#ff8a2a'};
+
+function rnd(a,b){return a+Math.random()*(b-a);}
+const texCache={};
+function makeTex(n){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.scale(2,2);
+  const noise=(a,k)=>{for(let i=0;i<k||0;i++){}for(let i=0;i<(k||2500);i++){x.fillStyle='rgba(0,0,0,'+rnd(0,a)+')';x.fillRect(rnd(0,256),rnd(0,256),rnd(1,3),rnd(1,3));}};
+  const lite=(a)=>{for(let i=0;i<1500;i++){x.fillStyle='rgba(255,255,255,'+rnd(0,a)+')';x.fillRect(rnd(0,256),rnd(0,256),rnd(1,3),rnd(1,3));}};
+  if(n==='brick'){x.fillStyle='#cdc4b6';x.fillRect(0,0,256,256);for(let r=0;r<8;r++){const off=(r%2)*32;for(let k=-1;k<5;k++){x.fillStyle='hsl('+rnd(8,18)+','+rnd(42,58)+'%,'+rnd(32,43)+'%)';x.fillRect(k*64+off+2,r*32+2,60,28);}}noise(.25);}
+  else if(n==='wood'){for(let k=0;k<4;k++){x.fillStyle='hsl('+rnd(24,34)+','+rnd(40,55)+'%,'+rnd(30,42)+'%)';x.fillRect(k*64,0,64,256);for(let i=0;i<22;i++){x.strokeStyle='rgba(40,20,5,'+rnd(.05,.2)+')';x.lineWidth=rnd(.5,1.6);const px=k*64+rnd(4,60);x.beginPath();x.moveTo(px,0);x.bezierCurveTo(px+rnd(-4,4),80,px+rnd(-4,4),170,px+rnd(-3,3),256);x.stroke();}x.fillStyle='rgba(0,0,0,.45)';x.fillRect(k*64,0,2,256);}}
+  else if(n==='marble'){x.fillStyle='#eeecf4';x.fillRect(0,0,256,256);for(let i=0;i<7;i++){x.strokeStyle='rgba(105,105,140,'+rnd(.1,.35)+')';x.lineWidth=rnd(.5,2.4);x.beginPath();x.moveTo(rnd(0,256),0);x.bezierCurveTo(rnd(0,256),80,rnd(0,256),170,rnd(0,256),256);x.stroke();}noise(.05,1200);x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=3;x.strokeRect(0,0,256,256);}
+  else if(n==='stone'){x.fillStyle='#6b6b66';x.fillRect(0,0,256,256);let y=0;while(y<256){const h=rnd(40,64);let px=0;while(px<256){const w=rnd(50,100);x.fillStyle='hsl(30,5%,'+rnd(42,60)+'%)';x.fillRect(px+2,y+2,w-4,h-4);px+=w;}y+=h;}noise(.25);}
+  else if(n==='concrete'){x.fillStyle='#8b9099';x.fillRect(0,0,256,256);noise(.3,4000);lite(.15);}
+  else if(n==='grass'){x.fillStyle='#3d7a4a';x.fillRect(0,0,256,256);for(let i=0;i<2200;i++){x.strokeStyle=Math.random()<.5?'#2f6b3d':'#4f9459';x.lineWidth=1;const px=rnd(0,256),py=rnd(0,256);x.beginPath();x.moveTo(px,py);x.lineTo(px+rnd(-2,2),py-rnd(3,8));x.stroke();}}
+  else if(n==='asphalt'){x.fillStyle='#2f343c';x.fillRect(0,0,256,256);lite(.25);noise(.3,3000);}
+  else if(n==='tile'){x.fillStyle='#f4f4f2';x.fillRect(0,0,256,256);x.strokeStyle='#c4c4be';x.lineWidth=3;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(i*64,0);x.lineTo(i*64,256);x.moveTo(0,i*64);x.lineTo(256,i*64);x.stroke();}noise(.05,800);}
+  else if(n==='poolTile'){x.fillStyle='#2aa6d8';x.fillRect(0,0,256,256);for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.fillStyle='rgba(255,255,255,'+rnd(0,.15)+')';x.fillRect(i*32,j*32,32,32);}x.strokeStyle='#8fd8f0';x.lineWidth=2;for(let i=0;i<=8;i++){x.beginPath();x.moveTo(i*32,0);x.lineTo(i*32,256);x.moveTo(0,i*32);x.lineTo(256,i*32);x.stroke();}}
+  else if(n==='fabric'){x.fillStyle='#ffffff';x.fillRect(0,0,256,256);x.strokeStyle='rgba(0,0,0,.07)';x.lineWidth=1;for(let i=0;i<256;i+=3){x.beginPath();x.moveTo(i,0);x.lineTo(i,256);x.moveTo(0,i);x.lineTo(256,i);x.stroke();}noise(.1,1500);}
+  else if(n==='water'){const gr=x.createLinearGradient(0,0,256,256);gr.addColorStop(0,'#35c4ee');gr.addColorStop(1,'#1d8fc0');x.fillStyle=gr;x.fillRect(0,0,256,256);for(let i=0;i<26;i++){x.strokeStyle='rgba(255,255,255,'+rnd(.1,.35)+')';x.lineWidth=rnd(1,2.5);x.beginPath();x.arc(rnd(0,256),rnd(0,256),rnd(8,30),rnd(0,3),rnd(3,6));x.stroke();}}
+  else if(n==='carpet'){x.fillStyle='#9b1c31';x.fillRect(0,0,256,256);x.strokeStyle='#c8a24a';x.lineWidth=10;x.strokeRect(14,14,228,228);x.lineWidth=3;x.strokeRect(34,34,188,188);for(let i=0;i<5;i++)for(let j=0;j<5;j++){x.fillStyle='rgba(200,162,74,.55)';x.beginPath();x.moveTo(64+i*32,50+j*32);x.lineTo(80+i*32,66+j*32);x.lineTo(64+i*32,82+j*32);x.lineTo(48+i*32,66+j*32);x.fill();}noise(.12,2000);}
+  else if(n==='officeCarpet'){x.fillStyle='#4b5563';x.fillRect(0,0,256,256);noise(.35,5000);lite(.12);}
+  else if(n==='art'){x.fillStyle='#1e3a8a';x.fillRect(0,0,256,256);const cs=['#f59e0b','#ef4444','#10b981','#f8fafc','#a855f7'];for(let i=0;i<14;i++){x.fillStyle=cs[i%5];x.globalAlpha=rnd(.5,.95);if(i%2){x.beginPath();x.arc(rnd(0,256),rnd(0,256),rnd(15,60),0,7);x.fill();}else x.fillRect(rnd(0,200),rnd(0,200),rnd(30,90),rnd(30,90));}x.globalAlpha=1;}
+  else if(n==='screen'){const gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#0b1e4a');gr.addColorStop(1,'#2a8fd8');x.fillStyle=gr;x.fillRect(0,0,256,256);x.fillStyle='#0b2a3d';x.beginPath();x.moveTo(0,256);x.lineTo(60,150);x.lineTo(120,210);x.lineTo(190,120);x.lineTo(256,200);x.lineTo(256,256);x.fill();x.fillStyle='#fde68a';x.beginPath();x.arc(200,60,22,0,7);x.fill();}
+  else if(n==='metal'){x.fillStyle='#c4c9d0';x.fillRect(0,0,256,256);for(let i=0;i<256;i+=2){x.fillStyle='rgba(255,255,255,'+rnd(0,.25)+')';x.fillRect(0,i,256,1);x.fillStyle='rgba(0,0,0,'+rnd(0,.1)+')';x.fillRect(0,i+1,256,1);}}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=renderer?renderer.capabilities.getMaxAnisotropy():8;return t;}
+function TEX(n){return texCache[n]||(texCache[n]=makeTex(n));}
+function skyTex(night){const c=document.createElement('canvas');c.width=4;c.height=512;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,512);
+  if(night){g.addColorStop(0,'#02030a');g.addColorStop(.6,'#0a1230');g.addColorStop(1,'#1b2347');}else{g.addColorStop(0,'#4c8fd6');g.addColorStop(.55,'#9ccbf0');g.addColorStop(1,'#dff0fb');}
+  x.fillStyle=g;x.fillRect(0,0,4,512);return new THREE.CanvasTexture(c);}
+function M(color,o){o=o||{};const k=color+'|'+(o.r===undefined?.7:o.r)+'|'+(o.m||0)+'|'+(o.t===undefined?1:o.t)+'|'+(o.e||'')+'|'+(o.tex||'');
+  if(matCache[k])return matCache[k];
+  const p={color:color,roughness:o.r===undefined?.7:o.r,metalness:o.m||0};
+  if(o.t!==undefined&&o.t<1){p.transparent=true;p.opacity=o.t;p.depthWrite=false;}
+  if(o.e){p.emissive=new THREE.Color(o.e);p.emissiveIntensity=.5;}
+  if(o.tex){p.map=TEX(o.tex);}
+  const m=new THREE.MeshStandardMaterial(p);
+  if(o.e){m.userData.flicker=!!o.f;glowMats.push(m);}
+  matCache[k]=m;return m;}
+function geo(k,f){return geoCache[k]||(geoCache[k]=f());}
+function put(g,mesh,x,y,z,o){mesh.position.set(x,y,z);mesh.castShadow=!(o&&o.t!==undefined&&o.t<1);mesh.receiveShadow=true;g.add(mesh);return mesh;}
+function B(g,w,h,d,col,x,y,z,o){return put(g,new THREE.Mesh(geo('b'+w+'_'+h+'_'+d,()=>new THREE.BoxGeometry(w,h,d)),M(col,o)),x,y+h/2,z,o);}
+function C(g,rt,rb,h,col,x,y,z,o,seg){seg=seg||20;return put(g,new THREE.Mesh(geo('c'+rt+'_'+rb+'_'+h+'_'+seg,()=>new THREE.CylinderGeometry(rt,rb,h,seg)),M(col,o)),x,y+h/2,z,o);}
+function S(g,r,col,x,y,z,o){return put(g,new THREE.Mesh(geo('s'+r,()=>new THREE.SphereGeometry(r,20,14)),M(col,o)),x,y,z,o);}
+function lineMat(c){return matCache['l'+c]||(matCache['l'+c]=new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.7}));}
+function edges(g,w,h,d,col){const e=new THREE.LineSegments(geo('e'+w+'_'+h+'_'+d,()=>new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,d))),lineMat(col));e.position.y=h/2;g.add(e);}
+function slab(g,col,o){return B(g,1,SLAB,1,col,0,0,0,o);}
+function sofa(g,col,x,z){B(g,.8,.2,.34,col,x,SLAB,z);B(g,.8,.32,.1,col,x,SLAB+.1,z-.18);B(g,.1,.3,.34,col,x-.4,SLAB,z);B(g,.1,.3,.34,col,x+.4,SLAB,z);}
+function deskSet(g,x,z){B(g,.8,.05,.4,'#c9a36b',x,SLAB+.33,z);[[-.37,-.17],[.37,-.17],[-.37,.17],[.37,.17]].forEach(l=>B(g,.04,.33,.04,'#475569',x+l[0],SLAB,z+l[1]));B(g,.34,.22,.02,'#0b0f1a',x,SLAB+.4,z-.1);B(g,.3,.18,.025,'#38bdf8',x,SLAB+.42,z-.09,{e:'#0ea5e9'});B(g,.3,.015,.1,'#1f2937',x,SLAB+.38,z+.08);}
+function tree(g,x,z,sc){C(g,.04,.06,.35*sc,'#6b4423',x,SLAB,z);S(g,.26*sc,'#1f9d55',x,SLAB+.5*sc,z,{r:.9});S(g,.18*sc,'#2bb673',x+.12*sc,SLAB+.62*sc,z+.05,{r:.9});}
+
+function R(m,x,y,z){m.rotation.set(x||0,y||0,z||0);return m;}
+function Sc(m,x,y,z){m.scale.set(x,y,z);return m;}
+function winMat(){return M('#27456b',{r:.05,m:.2,e:'#3b6ea8'});}
+function isW(x,dc,dr){if(!x)return false;const s=x.p.size,c=x.c+dc,r=x.r+dr;if(c<0||r<0||c>=s||r>=s)return false;const t=x.p.floors[x.f][r*s+c];return t==='wall'||t==='marble_wall'||t==='door'||t==='glass_wall';}
+function win(g,ang){const w=new THREE.Group();[1,-1].forEach(s=>{B(w,.62,.62,.05,'#f4f1ea',0,.3,s*.5);const pm=new THREE.Mesh(geo('b.5_.5_.07',()=>new THREE.BoxGeometry(.5,.5,.07)),winMat());pm.position.set(0,.61,s*.5);w.add(pm);B(w,.025,.5,.09,'#f4f1ea',0,.36,s*.5);B(w,.5,.025,.09,'#f4f1ea',0,.6,s*.5);B(w,.7,.04,.1,'#e8e4dc',0,.26,s*.52);B(w,.68,.05,.08,'#d9d3c7',0,.94,s*.51);});w.rotation.y=ang;g.add(w);}
+function addWindows(g,x){if(!x)return;const hz=isW(x,-1,0)&&isW(x,1,0),vt=isW(x,0,-1)&&isW(x,0,1);if(hz&&!vt&&x.c%3===1)win(g,0);else if(vt&&!hz&&x.r%3===1)win(g,Math.PI/2);}
+function slab(g,col,o){return B(g,1,SLAB,1,col,0,0,0,o);}
+function sofa(g,col,x,z){const o={tex:'fabric',r:.95};B(g,.84,.1,.38,col,x,SLAB+.05,z,o);B(g,.38,.1,.32,col,x-.2,SLAB+.15,z+.02,o);B(g,.38,.1,.32,col,x+.2,SLAB+.15,z+.02,o);B(g,.84,.34,.1,col,x,SLAB+.1,z-.19,o);B(g,.36,.2,.07,col,x-.2,SLAB+.22,z-.1,o);B(g,.36,.2,.07,col,x+.2,SLAB+.22,z-.1,o);[-.44,.44].forEach(s=>{B(g,.1,.24,.38,col,x+s,SLAB+.05,z,o);R(C(g,.055,.055,.38,col,x+s,SLAB+.29,z,o,12),Math.PI/2,0,0);});[[-.38,-.15],[.38,-.15],[-.38,.15],[.38,.15]].forEach(l=>C(g,.025,.02,.05,'#1f1a17',x+l[0],SLAB,z+l[1]+0,{},8));}
+function chair(g,x,z,col,rot){const c=new THREE.Group();c.position.set(x,0,z);c.rotation.y=rot||0;B(c,.17,.04,.17,col,0,SLAB+.18,0,{tex:'fabric'});B(c,.17,.2,.03,col,0,SLAB+.22,-.07,{tex:'fabric'});[[-.07,-.07],[.07,-.07],[-.07,.07],[.07,.07]].forEach(l=>C(c,.012,.012,.18,'#3a2a1a',l[0],SLAB,l[1],{},6));g.add(c);}
+function deskSet(g,x,z){B(g,.8,.04,.4,'#ffffff',x,SLAB+.34,z,{tex:'wood',r:.5});[[-.37,-.17],[.37,-.17],[-.37,.17],[.37,.17]].forEach(l=>B(g,.03,.34,.03,'#2b3340',x+l[0],SLAB,z+l[1],{m:.7,r:.3}));B(g,.34,.2,.02,'#0b0f1a',x,SLAB+.42,z-.1,{r:.2});const sm=new THREE.Mesh(geo('b.31_.17_.025',()=>new THREE.BoxGeometry(.31,.17,.025)),M('#ffffff',{tex:'screen',e:'#2a6fb0'}));put(g,sm,x,SLAB+.52,z-.088);B(g,.04,.08,.04,'#9ca3af',x,SLAB+.38,z-.1,{m:.8});B(g,.3,.012,.1,'#1f2937',x,SLAB+.38,z+.08);B(g,.05,.015,.07,'#111827',x+.2,SLAB+.38,z+.09);}
+function tree(g,x,z,sc){C(g,.035,.06,.4*sc,'#5c3d1e',x,SLAB,z,{r:1},8);[[0,.55,0,.24],[.1,.68,.04,.17],[-.1,.62,-.05,.16]].forEach(l=>put(g,new THREE.Mesh(geo('ico'+l[3]*sc,()=>new THREE.IcosahedronGeometry(l[3]*sc,1)),M('#2f9e55',{r:.95})),x+l[0]*sc,SLAB+l[1]*sc,z+l[2]*sc));}
+function carModel(g,col,x,z){const c=new THREE.Group();c.position.set(x,SLAB,z);B(c,.5,.1,.84,col,0,.06,0,{m:.6,r:.25});B(c,.46,.05,.3,col,0,.14,.26,{m:.6,r:.25});B(c,.42,.14,.42,col,0,.16,-.06,{m:.6,r:.25});const gm={t:.75,m:.5,r:.05};B(c,.43,.1,.34,'#8fd0ff',0,.18,-.06,gm);[[-.25,-.28],[.25,-.28],[-.25,.28],[.25,.28]].forEach(w=>{R(C(c,.075,.075,.06,'#101010',w[0],.0,w[1],{r:.9},14),0,0,Math.PI/2).position.set(w[0],.075,w[1]);});[-.18,.18].forEach(s=>{B(c,.08,.03,.02,'#fff7c2',s,.12,.42,{e:'#fff3a0'});B(c,.08,.03,.02,'#b91c1c',s,.12,-.42,{e:'#ff2020'});});g.add(c);}
+function heli(g){const h=new THREE.Group();h.position.y=SLAB+.04;put(h,Sc(new THREE.Mesh(geo('s.18',()=>new THREE.SphereGeometry(.18,18,12)),M('#d92d2d',{m:.5,r:.3})),1,.8,1.4),0,.2,0);put(h,Sc(new THREE.Mesh(geo('s.12',()=>new THREE.SphereGeometry(.12,16,10)),M('#9be0ff',{t:.7,m:.4,r:.05})),1,.9,1),0,.24,.17);B(h,.04,.04,.4,'#d92d2d',0,.2,-.4);B(h,.015,.14,.07,'#d92d2d',0,.2,-.58);[-.12,.12].forEach(s=>{R(C(h,.012,.012,.4,'#222',s,.0,0,{},6),Math.PI/2,0,0).position.set(s,.02,0);B(h,.015,.08,.015,'#222',s,.02,.1);B(h,.015,.08,.015,'#222',s,.02,-.1);});C(h,.015,.015,.07,'#222',0,.3,0,{},6);const rt=new THREE.Group();rt.position.set(0,.4,0);B(rt,.9,.012,.05,'#2a2a2a',0,0,0);B(rt,.05,.012,.9,'#2a2a2a',0,0,0);h.add(rt);rotors.push(rt);g.add(h);}
+const BASE={
+ wall:(g,i,x)=>{B(g,1,.2,1,'#ffffff',0,0,0,{tex:'stone',r:1});B(g,1,FH-.26,1,'#ffffff',0,.2,0,{tex:'brick',r:.9});B(g,1,.06,1,'#e7ded0',0,FH-.06,0,{r:.8});addWindows(g,x);},
+ marble_wall:(g,i,x)=>{B(g,1,.12,1,'#d6d1c4',0,0,0,{r:.4});B(g,1,FH-.18,1,'#ffffff',0,.12,0,{tex:'marble',r:.2,m:.1});B(g,1,.06,1,'#c9a24a',0,FH-.06,0,{m:.8,r:.3});addWindows(g,x);},
+ glass_wall:g=>{B(g,.98,FH,.98,'#9fe9ff',0,0,0,{t:.3,r:.03,m:.4,e:'#22d3ee'});const fr={m:.8,r:.35};[[-.49,-.49],[.49,-.49],[-.49,.49],[.49,.49]].forEach(c=>B(g,.04,FH,.04,'#2a3039',c[0],0,c[1],fr));[-.49,.49].forEach(v=>{B(g,1,.05,.04,'#2a3039',0,0,v,fr);B(g,1,.05,.04,'#2a3039',0,FH-.05,v,fr);B(g,.04,.05,1,'#2a3039',v,0,0,fr);B(g,.04,.05,1,'#2a3039',v,FH-.05,0,fr);B(g,1,.025,.025,'#2a3039',0,FH*.5,v,fr);B(g,.025,.025,1,'#2a3039',v,FH*.5,0,fr);});},
+ wood_floor:(g,i)=>R(slab(g,'#ffffff',{tex:'wood',r:.5}),0,(i%4)*Math.PI/2,0),
+ marble_floor:(g,i)=>R(slab(g,'#ffffff',{tex:'marble',r:.15,m:.1}),0,(i%4)*Math.PI/2,0),
+ door:g=>{slab(g,'#8b5a2b',{tex:'wood'});const fm={tex:'wood',r:.6};B(g,.1,FH*.92,.14,'#4a2f17',-.45,SLAB,0,fm);B(g,.1,FH*.92,.14,'#4a2f17',.45,SLAB,0,fm);B(g,1,.12,.14,'#4a2f17',0,FH*.92+SLAB-.12,0,fm);B(g,.8,FH*.6,.05,'#8a5a30',0,SLAB,0,{tex:'wood',r:.45});[[-.17,.1],[.17,.1],[-.17,.5],[.17,.5]].forEach(p=>B(g,.26,.3,.02,'#6e4522',p[0],SLAB+p[1],.03,{r:.5}));B(g,.7,.18,.04,'#a8dcff',0,SLAB+FH*.6,0,{t:.6,m:.4,r:.05});S(g,.035,'#f5c542',.3,SLAB+.55,.06,{m:.9,r:.2});B(g,.9,.04,.28,'#9ca3af',0,0,.42,{tex:'stone'});},
+ stairs:g=>{slab(g,'#6b7280');const n=6;for(let k=0;k<n;k++){B(g,.8,(FH/n)*(k+1),1/n,'#ffffff',0,0,-.5+k/n+.5/n,{tex:'wood',r:.5});}[-.45,.45].forEach(s=>{B(g,.05,FH*.95,1,'#3b2a1a',s,0,0,{r:.6});R(C(g,.02,.02,1.1,'#caa24a',s,FH*.5+.15,0,{m:.9,r:.25},8),Math.atan2(FH*.9,1),0,0);});},
+ bedroom:g=>{slab(g,'#ffffff',{tex:'wood',r:.5});B(g,.66,.12,.86,'#5b3a1c',0,SLAB,.02,{tex:'wood'});B(g,.62,.1,.8,'#fafafa',0,SLAB+.12,.03,{tex:'fabric'});B(g,.64,.05,.5,'#4f46e5',0,SLAB+.2,.2,{tex:'fabric',r:1});B(g,.26,.07,.17,'#ffffff',-.15,SLAB+.22,-.3,{tex:'fabric'});B(g,.26,.07,.17,'#ffffff',.15,SLAB+.22,-.3,{tex:'fabric'});B(g,.7,.45,.05,'#5b3a1c',0,SLAB,-.43,{tex:'wood'});B(g,.17,.2,.17,'#4a2f17',.42,SLAB,-.36,{tex:'wood'});C(g,.02,.03,.1,'#e5e7eb',.42,SLAB+.2,-.36,{},8);C(g,.04,.07,.07,'#fff3c4',.42,SLAB+.3,-.36,{e:'#ffd27a',t:.9},12);},
+ living:g=>{slab(g,'#ffffff',{tex:'marble',r:.15});B(g,.9,.012,.9,'#ffffff',0,SLAB,0,{tex:'carpet',r:1});sofa(g,'#7c3aed',0,-.25);B(g,.42,.025,.22,'#bfe9ff',0,SLAB+.14,.15,{t:.55,m:.3,r:.05});[[-.18,-.08],[.18,-.08],[-.18,.08],[.18,.08]].forEach(l=>C(g,.012,.012,.14,'#caa24a',l[0],SLAB,.15+l[1],{m:.9},6));C(g,.025,.03,.08,'#f1f5f9',0,SLAB+.165,.15,{r:.3},10);S(g,.04,'#ef4444',0,SLAB+.27,.15);},
+ kitchen:g=>{slab(g,'#ffffff',{tex:'tile',r:.25});B(g,.94,.42,.3,'#ffffff',0,SLAB,-.33,{tex:'wood',r:.45});B(g,.96,.04,.32,'#ffffff',0,SLAB+.42,-.33,{tex:'marble',r:.15});[-.3,0,.3].forEach(v=>B(g,.28,.3,.01,'#6e4522',v,SLAB+.06,-.18,{r:.5}));B(g,.2,.02,.14,'#8b9099',-.28,SLAB+.46,-.33,{m:.9,r:.2});R(C(g,.012,.012,.12,'#cbd5e1',-.28,SLAB+.46,-.4,{m:.9},8),0,0,0);B(g,.24,.03,.24,'#111827',.22,SLAB+.46,-.33,{r:.3});[[-.05,-.05],[.05,-.05],[-.05,.05],[.05,.05]].forEach(b=>C(g,.03,.03,.01,'#ff6a1a',.22+b[0],SLAB+.49,-.33+b[1],{e:'#ff4500',f:1},10));C(g,.07,.07,.1,'#9ca3af',.22,SLAB+.5,-.33,{m:.8,r:.3},14);B(g,.3,.85,.3,'#ffffff',.3,SLAB,.3,{tex:'metal',m:.7,r:.3});B(g,.02,.3,.02,'#374151',.16,SLAB+.35,.46,{m:.8});B(g,.28,.02,.28,'#d1d5db',.3,SLAB+.44,.3);},
+ office:g=>{slab(g,'#ffffff',{tex:'officeCarpet',r:1});deskSet(g,0,-.1);const c=new THREE.Group();c.position.set(0,0,.32);C(c,.1,.1,.04,'#111827',0,SLAB+.2,0,{},14);B(c,.2,.22,.03,'#111827',0,SLAB+.24,.1);C(c,.015,.015,.2,'#9ca3af',0,SLAB,0,{m:.8},8);[0,1,2,3,4].forEach(k=>{const a=k*1.257;B(c,.03,.02,.12,'#111827',Math.sin(a)*.05,SLAB,Math.cos(a)*.05);});g.add(c);},
+ meeting:g=>{slab(g,'#ffffff',{tex:'officeCarpet',r:1});Sc(C(g,.4,.4,.05,'#ffffff',0,SLAB+.3,0,{tex:'wood',r:.35},28),1.1,1,.75);C(g,.07,.1,.3,'#2a2f3a',0,SLAB,0,{m:.6},12);[[-.3,-.36,0],[0,-.38,0],[.3,-.36,0],[-.3,.36,Math.PI],[0,.38,Math.PI],[.3,.36,Math.PI]].forEach(c=>chair(g,c[0],c[1],'#0f172a',c[2]));},
+ elevator:g=>{slab(g,'#64748b',{m:.5});B(g,.92,FH,.92,'#67e8f9',0,0,0,{t:.25,r:.05,e:'#22d3ee'});const fr={m:.8,r:.3};[[-.46,-.46],[.46,-.46],[-.46,.46],[.46,.46]].forEach(c=>B(g,.04,FH,.04,'#2a3039',c[0],0,c[1],fr));B(g,.6,.86,.6,'#cbd5e1',0,SLAB,0,{m:.7,r:.25,tex:'metal'});B(g,.27,.76,.02,'#d4d8de',-.14,SLAB+.04,.31,{tex:'metal',m:.8,r:.25});B(g,.27,.76,.02,'#d4d8de',.14,SLAB+.04,.31,{tex:'metal',m:.8,r:.25});B(g,.04,.06,.03,'#22d3ee',.0,SLAB+.8,.31,{e:'#22d3ee'});},
+ garden:(g,i)=>{B(g,1,SLAB,1,'#ffffff',0,0,0,{tex:'grass',r:1});tree(g,(i%3-1)*.18,(i%2?.15:-.15),.85+(i%3)*.15);const fc=['#f43f5e','#facc15','#f8fafc','#c084fc'];for(let k=0;k<5;k++)S(g,.025,fc[(i+k)%4],-.4+((i*7+k*3)%8)*.1,SLAB+.03,.38-((i*3+k*5)%5)*.05);S(g,.09,'#237a45',.32,SLAB+.07,.3,{r:1});},
+ pool:g=>{B(g,1,.03,1,'#ffffff',0,0,0,{tex:'poolTile'});[-.465,.465].forEach(v=>{B(g,1,.12,.07,'#f1f5f9',0,0,v,{tex:'stone',r:.3});B(g,.07,.12,.86,'#f1f5f9',v,0,0,{tex:'stone',r:.3});});B(g,.86,.07,.86,'#ffffff',0,.03,0,{t:.8,r:.05,tex:'water',e:'#0ea5e9'});[-.1,.1].forEach(s=>{C(g,.012,.012,.25,'#e5e7eb',s+.3,.04,.42,{m:.95,r:.15},8);});R(new THREE.Mesh(geo('tor2',()=>new THREE.TorusGeometry(.08,.025,8,16)),M('#ef4444')),Math.PI/2,0,0);},
+ fountain:g=>{C(g,.48,.5,.14,'#ffffff',0,0,0,{tex:'stone',r:.4},32);C(g,.4,.4,.05,'#ffffff',0,.12,0,{t:.85,tex:'water',e:'#0ea5e9'},32);C(g,.06,.09,.5,'#e7e5e4',0,.1,0,{r:.3});C(g,.26,.08,.1,'#e7e5e4',0,.42,0,{tex:'stone'},24);C(g,.22,.22,.03,'#ffffff',0,.5,0,{tex:'water',e:'#38bdf8'},24);C(g,.012,.03,.2,'#9be7ff',0,.52,0,{t:.55,e:'#7dd3fc'},8);[0,1,2,3,4,5].forEach(k=>{const a=k*Math.PI/3;R(C(g,.01,.01,.26,'#9be7ff',Math.sin(a)*.11,.12,Math.cos(a)*.11,{t:.5,e:'#7dd3fc'},6),Math.cos(a)*.55,0,-Math.sin(a)*.55);});S(g,.07,'#f5c542',0,.75,0,{m:.9,r:.2});},
+ parking:(g,i)=>{slab(g,'#ffffff',{tex:'asphalt',r:.95});B(g,.04,.01,.9,'#e5e7eb',-.46,SLAB,0);B(g,.04,.01,.9,'#e5e7eb',.46,SLAB,0);carModel(g,['#e11d48','#2563eb','#f59e0b','#10b981','#e5e7eb','#7c3aed'][i%6],0,0);},
+ helipad:g=>{slab(g,'#ffffff',{tex:'concrete',r:.9});const t=new THREE.Mesh(geo('tor',()=>new THREE.TorusGeometry(.44,.025,8,40)),M('#facc15'));t.rotation.x=Math.PI/2;t.position.y=SLAB+.015;g.add(t);B(g,.05,.012,.3,'#ffffff',-.22,SLAB,0);B(g,.05,.012,.3,'#ffffff',.22,SLAB,0);B(g,.4,.012,.05,'#ffffff',0,SLAB,0);[[-.45,-.45],[.45,-.45],[-.45,.45],[.45,.45]].forEach(c=>S(g,.025,'#ef4444',c[0],SLAB+.03,c[1],{e:'#ef4444'}));heli(g);},
+ chandelier:g=>{B(g,1,SLAB,1,'#ffffff',0,0,0,{tex:'marble',r:.2});B(g,.9,.06,.9,'#e8e0c8',0,SLAB,0,{tex:'marble'});[[-.38,-.38],[.38,-.38],[-.38,.38],[.38,.38]].forEach(c=>{C(g,.05,.05,.6,'#f5e9b8',c[0],SLAB+.06,c[1],{m:.5,r:.3},14);C(g,.065,.065,.04,'#f5c542',c[0],SLAB+.66,c[1],{m:.9,r:.25},14);});const d=new THREE.Mesh(geo('dome',()=>new THREE.SphereGeometry(.5,32,16,0,Math.PI*2,0,Math.PI/2)),M('#f5c542',{m:.9,r:.22,e:'#8a6410'}));d.position.y=SLAB+.7;d.castShadow=true;g.add(d);C(g,.04,.06,.14,'#f5c542',0,SLAB+1.18,0,{m:.9,r:.2},12);S(g,.04,'#f5c542',0,SLAB+1.34,0,{m:.9,r:.2});C(g,.5,.5,.03,'#c9a227',0,SLAB+.66,0,{m:.9,r:.25},32);}
+};
+const DECOR={
+ sofa:g=>sofa(g,'#a855f7',0,0),
+ bed_royal:g=>{B(g,.76,.14,.92,'#c9a227',0,SLAB,0,{m:.8,r:.3});B(g,.68,.12,.84,'#fafafa',0,SLAB+.14,.02,{tex:'fabric'});B(g,.7,.05,.5,'#b91c1c',0,SLAB+.24,.2,{tex:'fabric',r:1});B(g,.26,.07,.17,'#fff7ed',-.16,SLAB+.26,-.3,{tex:'fabric'});B(g,.26,.07,.17,'#fff7ed',.16,SLAB+.26,-.3,{tex:'fabric'});B(g,.78,.6,.05,'#c9a227',0,SLAB,-.46,{m:.8,r:.3});[[-.37,-.45],[.37,-.45],[-.37,.45],[.37,.45]].forEach(c=>{C(g,.025,.025,.9,'#d4af37',c[0],SLAB,c[1],{m:.95,r:.2},10);S(g,.035,'#f5c542',c[0],SLAB+.92,c[1],{m:.9,r:.2});});B(g,.04,.5,.8,'#b91c1c',-.38,SLAB+.38,0,{t:.55,r:1});B(g,.04,.5,.8,'#b91c1c',.38,SLAB+.38,0,{t:.55,r:1});},
+ dining:g=>{B(g,.74,.04,.5,'#ffffff',0,SLAB+.32,0,{tex:'wood',r:.35});B(g,.5,.005,.14,'#f8fafc',0,SLAB+.36,0,{tex:'fabric'});[[-.32,-.2],[.32,-.2],[-.32,.2],[.32,.2]].forEach(l=>B(g,.04,.32,.04,'#4a2f17',l[0],SLAB,l[1],{tex:'wood'}));[[-.2,-.36,0],[.2,-.36,0],[-.2,.36,Math.PI],[.2,.36,Math.PI]].forEach(c=>chair(g,c[0],c[1],'#374151',c[2]));[-.22,.22].forEach(v=>C(g,.05,.05,.008,'#f8fafc',v,SLAB+.36,.14,{r:.2},16));C(g,.025,.035,.08,'#2563eb',0,SLAB+.36,0,{r:.2},10);S(g,.04,'#f43f5e',0,SLAB+.47,0);S(g,.03,'#facc15',.03,SLAB+.45,.01);},
+ desk_pc:g=>{deskSet(g,0,0);chair(g,0,.3,'#111827',Math.PI);},
+ bookshelf:g=>{const fm={tex:'wood',r:.5};B(g,.92,.92,.04,'#ffffff',0,SLAB,-.45,fm);[-.46,.46].forEach(s=>B(g,.04,.92,.24,'#ffffff',s,SLAB,-.35,fm));[0,.3,.6,.9].forEach(h=>B(g,.92,.03,.24,'#ffffff',0,SLAB+h,-.35,fm));const cols=['#ef4444','#3b82f6','#eab308','#10b981','#a855f7','#f97316'];for(let r=0;r<3;r++){let x=-.4;for(let k=0;x<.4;k++){const w=.045+((k*7+r)%3)*.02,h=.16+((k*5+r*3)%4)*.03;B(g,w,h,.16,cols[(k+r*2)%6],x+w/2,SLAB+.03+r*.3,-.34);x+=w+.004;}}},
+ piano:g=>{[[-.34,-.28],[.34,-.28],[0,.05]].forEach(l=>C(g,.025,.02,.22,'#0b0b0f',l[0],SLAB,l[1],{m:.4,r:.2},10));B(g,.86,.1,.62,'#0b0b0f',0,SLAB+.22,-.05,{m:.4,r:.15});R(B(g,.84,.02,.58,'#0b0b0f',0,SLAB+.34,-.08,{m:.4,r:.15}),0,0,.26);B(g,.8,.03,.16,'#f8fafc',0,SLAB+.3,.22);for(let k=0;k<9;k++)B(g,.03,.02,.09,'#111',-.36+k*.09+(k%7===2?.08:0),SLAB+.33,.18);C(g,.1,.1,.2,'#7c2d12',0,SLAB,.42,{r:.5},14);},
+ carpet:g=>{B(g,.94,.014,.94,'#ffffff',0,SLAB,0,{tex:'carpet',r:1});},
+ artwork:g=>{B(g,.58,.48,.04,'#c9a227',0,SLAB+.3,0,{m:.8,r:.3});B(g,.48,.38,.045,'#ffffff',0,SLAB+.35,0,{tex:'art'});[-.22,.22].forEach(x=>R(B(g,.025,.38,.025,'#5b3a1c',x,SLAB,.1,{tex:'wood'}),-.2,0,0));B(g,.5,.02,.06,'#5b3a1c',0,SLAB+.28,.02,{tex:'wood'});},
+ plant:g=>{C(g,.1,.07,.16,'#c2410c',0,SLAB,0,{r:.8},16);C(g,.09,.09,.01,'#3a2a1a',0,SLAB+.16,0,{},12);for(let k=0;k<7;k++){const a=k*.9;const l=Sc(new THREE.Mesh(geo('s.1',()=>new THREE.SphereGeometry(.1,12,8)),M(k%2?'#16a34a':'#22c55e',{r:.8})),.35,1.6,.18);put(g,l,Math.sin(a)*.07,SLAB+.3+(k%3)*.05,Math.cos(a)*.07);l.rotation.set(Math.cos(a)*.6,0,-Math.sin(a)*.6);}},
+ crystal_lamp:g=>{C(g,.008,.008,.5,'#e5e7eb',0,FH-.5,0,{},6);const cm=M('#cffafe',{t:.85,m:.5,r:.1,e:'#67e8f9'});const ig=geo('ico.1',()=>new THREE.IcosahedronGeometry(.1,0));put(g,new THREE.Mesh(ig,cm),0,FH-.56,0);for(let k=0;k<6;k++){const a=k*Math.PI/3;put(g,new THREE.Mesh(geo('ico.06',()=>new THREE.IcosahedronGeometry(.06,0)),cm),Math.sin(a)*.2,FH-.62,Math.cos(a)*.2);C(g,.004,.004,.14,'#e5e7eb',Math.sin(a)*.2,FH-.56,Math.cos(a)*.2,{},4);}R(new THREE.Mesh(geo('tor3',()=>new THREE.TorusGeometry(.2,.01,6,24)),M('#f5c542',{m:.9,r:.2})),Math.PI/2,0,0);},
+ cinema_tv:g=>{B(g,.7,.16,.25,'#ffffff',0,SLAB,-.3,{tex:'wood',r:.4});C(g,.02,.02,.06,'#222',0,SLAB+.16,-.3,{},8);B(g,.82,.46,.04,'#0b0f1a',0,SLAB+.2,-.3,{r:.2});const sm=new THREE.Mesh(geo('b.76_.4_.045',()=>new THREE.BoxGeometry(.76,.4,.045)),M('#ffffff',{tex:'screen',e:'#2a6fb0'}));put(g,sm,0,SLAB+.43,-.28);B(g,.4,.04,.06,'#111827',0,SLAB+.16,-.2);[-.4,.4].forEach(s=>B(g,.07,.22,.07,'#111827',s,SLAB,-.2));},
+ fireplace:g=>{B(g,.92,.74,.3,'#ffffff',0,SLAB,-.34,{tex:'stone',r:1});B(g,.5,.38,.32,'#0d0d0d',0,SLAB+.02,-.33);B(g,1,.06,.36,'#ffffff',0,SLAB+.74,-.34,{tex:'marble'});[-.1,.1].forEach(x=>R(C(g,.03,.03,.34,'#4a2f17',x,SLAB+.04,-.32,{tex:'wood',r:1},8),0,0,Math.PI/2));C(g,0,.1,.26,'#ff7a1a',-.08,SLAB+.07,-.3,{e:'#ff5a00',f:1},8);C(g,0,.08,.2,'#ffb02a',.09,SLAB+.07,-.3,{e:'#ff8a00',f:1},8);B(g,.7,.02,.04,'#374151',0,SLAB+.02,-.17,{m:.8});},
+ jacuzzi:g=>{C(g,.44,.44,.34,'#f1f5f9',0,SLAB,0,{r:.2,m:.1},32);C(g,.46,.46,.03,'#ffffff',0,SLAB+.33,0,{tex:'marble',r:.2},32);C(g,.36,.36,.02,'#ffffff',0,SLAB+.32,0,{t:.85,tex:'water',e:'#0ea5e9'},32);for(let k=0;k<9;k++)S(g,.015+(k%3)*.005,'#ffffff',Math.sin(k*2.1)*.2,SLAB+.35,Math.cos(k*1.7)*.2,{t:.8});B(g,.16,.12,.08,'#cbd5e1',0,SLAB,.5,{tex:'stone'});}
+};
+
+function buildCell(p,f,idx){
+  const b=p.floors[f][idx],d=p.decorFloors[f][idx];if(!b&&!d)return null;
+  const g=new THREE.Group();const c=idx%p.size,r=Math.floor(idx/p.size);
+  g.position.set(c-p.size/2+.5,f*FH,r-p.size/2+.5);
+  const x={p:p,f:f,c:c,r:r};
+  if(b&&BASE[b])BASE[b](g,idx,x);
+  if(d&&DECOR[d])DECOR[d](g,idx,x);
+  return g;
+}
+
+function init3D(){
+  const el=document.getElementById('view3d');
+  if(typeof THREE==='undefined'||!THREE.OrbitControls){el.innerHTML='<p style="padding:30px;color:#f87171">تعذر تحميل مكتبة Three.js. تأكد من اتصال الإنترنت ثم أعد فتح الملف.</p>';return;}
+  scene=new THREE.Scene();scene.background=skyTex(false);scene.fog=new THREE.Fog('#cfe6f7',45,130);
+  camera=new THREE.PerspectiveCamera(48,1,.3,300);
+  renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  el.appendChild(renderer.domElement);
+  hemi=new THREE.HemisphereLight('#ffffff','#445544',.85);scene.add(hemi);
+  sun=new THREE.DirectionalLight('#fff4e0',1.15);sun.position.set(12,22,9);sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;scene.add(sun);fill=new THREE.DirectionalLight('#9db8ff',.3);fill.position.set(-10,8,-8);scene.add(fill);
+  const gnd=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:1,map:(function(){const t=TEX('grass').clone();t.repeat.set(70,70);t.needsUpdate=true;return t;})()}));
+  gnd.rotation.x=-Math.PI/2;gnd.position.y=-.3;gnd.receiveShadow=true;scene.add(gnd);
+  plotGroup=new THREE.Group();scene.add(plotGroup);envGroup=new THREE.Group();scene.add(envGroup);
+  for(let i=0;i<8;i++){const L=new THREE.PointLight('#ffd27a',0,7,2);scene.add(L);nightLights.push(L);}
+  ghost=new THREE.Group();
+  ghostMesh=new THREE.Mesh(new THREE.BoxGeometry(1,FH,1),new THREE.MeshBasicMaterial({color:'#f59e0b',transparent:true,opacity:.2,depthWrite:false}));
+  ghostLine=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,FH,1)),new THREE.LineBasicMaterial({color:'#f59e0b'}));
+  ghost.add(ghostMesh);ghost.add(ghostLine);ghost.visible=false;scene.add(ghost);
+  controls=new THREE.OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true;controls.dampingFactor=.08;controls.maxPolarAngle=Math.PI/2-.04;controls.minDistance=2;controls.maxDistance=70;
+  applyControlScheme();
+  const cv=renderer.domElement;
+  cv.addEventListener('contextmenu',e=>e.preventDefault());
+  cv.addEventListener('pointerdown',ptrDown);cv.addEventListener('pointermove',ptrMove);
+  cv.addEventListener('pointerleave',()=>{ghost.visible=false;});
+  window.addEventListener('pointerup',()=>{isMouseDown=false;lastCell=-1;});
+  window.addEventListener('resize',resize3D);
+  if(window.ResizeObserver)new ResizeObserver(resize3D).observe(el);
+  resize3D();
+}
+function resize3D(){const el=document.getElementById('view3d');if(!renderer||!el)return;const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
+function applyControlScheme(){if(!controls)return;
+  controls.mouseButtons={LEFT:orbitMode?THREE.MOUSE.ROTATE:-1,MIDDLE:THREE.MOUSE.PAN,RIGHT:orbitMode?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE};
+  controls.touches={ONE:orbitMode?THREE.TOUCH.ROTATE:-1,TWO:THREE.TOUCH.DOLLY_PAN};}
+function toggleOrbitMode(){orbitMode=!orbitMode;document.getElementById('btnOrbit').classList.toggle('active',orbitMode);applyControlScheme();showToast(orbitMode?'وضع التدوير مفعّل':'وضع البناء مفعّل');}
+function setCameraPreset(){const p=getActivePlot();if(!p||!camera)return;const d=p.size*1.5+4;controls.maxDistance=Math.max(70,p.size*4);camera.far=Math.max(300,p.size*8);camera.updateProjectionMatrix();
+  controls.target.set(0,.5,0);
+  if(topView)camera.position.set(0,d*1.5,.01);else camera.position.set(d*.75,d*.7,d*.9);
+  controls.update();}
+function toggle3DView(){topView=!topView;document.getElementById('btn3D').classList.toggle('active',topView);setCameraPreset();}
+function toggleUpperFloors(){showUpper=!showUpper;document.getElementById('btnUpper').classList.toggle('active',showUpper);renderDesigner();}
+function changeZoom(delta){if(!camera)return;const v=camera.position.clone().sub(controls.target).multiplyScalar(delta>0?.85:1.18);camera.position.copy(controls.target).add(v);}
+function applyTime(){if(!scene)return;const n=isNightMode;scene.background=skyTex(n);scene.fog.color.set(n?'#141b3a':'#cfe6f7');winMat().emissive.set(n?'#ffb54a':'#3b6ea8');fill.intensity=n?0:.3;
+  hemi.intensity=n?.28:.85;hemi.color.set(n?'#6070c0':'#ffffff');sun.intensity=n?.3:1.15;sun.color.set(n?'#8fa3ff':'#fff4e0');updateNightLights();}
+function toggleNightMode(){isNightMode=!isNightMode;document.getElementById('btnNight').classList.toggle('active',isNightMode);applyTime();}
+function updateNightLights(){if(!scene)return;const p=getActivePlot();let n=0;
+  if(isNightMode&&p){outer:for(let f=0;f<p.floors.length;f++){if(!(f<=p.currentFloor||showUpper))continue;
+    for(let i=0;i<p.size*p.size;i++){const b=p.floors[f][i],d=p.decorFloors[f][i];const id=GLOW_ITEMS.has(d)?d:(GLOW_ITEMS.has(b)?b:null);if(!id)continue;
+      if(n>=nightLights.length)break outer;const L=nightLights[n++];L.position.set(i%p.size-p.size/2+.5,f*FH+.7,Math.floor(i/p.size)-p.size/2+.5);L.color.set(GLOW_COL[id]||'#ffd27a');L.intensity=1.6;}}}
+  for(;n<nightLights.length;n++)nightLights[n].intensity=0;}
+
+function buildEnv(s){while(envGroup.children.length)envGroup.remove(envGroup.children[0]);
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  for(let i=0;i<30;i++){const a=rnd()*Math.PI*2,r=s*.8+2.5+rnd()*12,sc=.9+rnd()*1.1;const g=new THREE.Group();g.position.set(Math.cos(a)*r,-.3,Math.sin(a)*r);
+    C(g,.07,.1,.5*sc,'#6b4423',0,0,0);C(g,0,.45*sc,1*sc,'#1f7a46',0,.45*sc,0,{r:.9});C(g,0,.32*sc,.8*sc,'#2a9156',0,.95*sc,0,{r:.9});envGroup.add(g);}
+  envSize=s;}
+
+function rebuildPlot(p){
+  while(plotGroup.children.length)plotGroup.remove(plotGroup.children[0]);
+  cellGroups={};floorGroups=[];const s=p.size;
+  rotors.length=0;B(plotGroup,s+.8,.3,s+.8,'#ffffff',0,-.3,0,{tex:'concrete',r:.95});
+  p.floors.forEach((fl,f)=>{const fg=new THREE.Group();fg.visible=f<=p.currentFloor||showUpper;plotGroup.add(fg);floorGroups.push(fg);
+    if(fg.visible)for(let i=0;i<s*s;i++){const g=buildCell(p,f,i);if(g){fg.add(g);cellGroups[f*100000+i]=g;}}});
+  const y=p.currentFloor*FH;
+  if(p.currentFloor>0){for(let i=0;i<s*s;i++){if(p.floors[p.currentFloor-1][i]&&!p.floors[p.currentFloor][i])B(plotGroup,.94,.01,.94,'#f59e0b',i%s-s/2+.5,y+.005,Math.floor(i/s)-s/2+.5,{t:.25});}}
+  const gh=new THREE.GridHelper(s,s,0xf59e0b,0x94a3b8);gh.position.y=y+SLAB+.01;gh.material.transparent=true;gh.material.opacity=.4;plotGroup.add(gh);
+  if(envSize!==s)buildEnv(s);scene.fog.near=Math.max(45,s*1.5);scene.fog.far=Math.max(130,s*5);
+  if(p.labels){Object.keys(p.labels).forEach(k=>{const i=+k,sp=labelSprite(p.labels[k]);sp.position.set(i%s-s/2+.5,FH+.6,Math.floor(i/s)-s/2+.5);plotGroup.add(sp);});}
+  const e=s*.9+2;sun.shadow.camera.left=-e;sun.shadow.camera.right=e;sun.shadow.camera.top=e;sun.shadow.camera.bottom=-e;sun.shadow.camera.far=80;sun.shadow.camera.updateProjectionMatrix();
+  updateNightLights();
+}
+function updateCellDOM(idx){const p=getActivePlot();if(!p||!scene||!floorGroups[p.currentFloor])return;const f=p.currentFloor,k=f*100000+idx;
+  if(cellGroups[k]){floorGroups[f].remove(cellGroups[k]);delete cellGroups[k];}
+  const g=buildCell(p,f,idx);if(g){floorGroups[f].add(g);cellGroups[k]=g;}updateNightLights();}
+
+function pickCell(e){const p=getActivePlot();const r=renderer.domElement.getBoundingClientRect();
+  const ndc=new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  const rc=new THREE.Raycaster();rc.setFromCamera(ndc,camera);
+  const pt=new THREE.Vector3();if(!rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-(p.currentFloor*FH+SLAB)),pt))return -1;
+  const c=Math.floor(pt.x+p.size/2),rr=Math.floor(pt.z+p.size/2);
+  if(c<0||rr<0||c>=p.size||rr>=p.size)return -1;return rr*p.size+c;}
+function updateGhost(i){if(i<0){ghost.visible=false;return;}const p=getActivePlot();
+  ghost.position.set(i%p.size-p.size/2+.5,p.currentFloor*FH+FH/2,Math.floor(i/p.size)-p.size/2+.5);
+  const col=(designMode==='decor'?(selectedTool==='remove_decor'?'#ef4444':'#a855f7'):(selectedTool==='demolish'?'#ef4444':'#f59e0b'));
+  ghostMesh.material.color.set(col);ghostLine.material.color.set(col);ghost.visible=true;}
+function ptrDown(e){if(e.button!==0||orbitMode)return;const i=pickCell(e);if(i<0)return;isMouseDown=true;lastCell=i;applyToolToCell(i,true);}
+function ptrMove(e){const i=pickCell(e);updateGhost(orbitMode?-1:i);if(isMouseDown&&!orbitMode&&i>=0&&i!==lastCell){lastCell=i;applyToolToCell(i,false);}}
+
+function renderDesigner(){
+  const p=getActivePlot();if(!p)return;
+  document.getElementById('plotSelector').innerHTML=state.plots.map(x=>`<option value="${x.uid}" ${x.uid===p.uid?'selected':''}>${x.projectName||x.name} (${x.size}×${x.size})</option>`).join('');
+  document.getElementById('projectType').value=p.type;document.getElementById('projectNameInput').value=p.projectName||'';
+  renderFloorBar();
+  const ab=document.querySelector('#floorBar .floor-btn.active');if(ab&&ab.scrollIntoView)ab.scrollIntoView({block:'nearest',inline:'center'});
+  if(scene){if(lastPlotUid!==p.uid){lastPlotUid=p.uid;topView=false;setCameraPreset();}rebuildPlot(p);resize3D();}
+  renderValuation();
+}
+function loop(t){requestAnimationFrame(loop);if(!renderer)return;
+  const base=isNightMode?1.5:.45;glowMats.forEach(m=>{m.emissiveIntensity=base*(m.userData.flicker?(1+.35*Math.sin(t*.012)):1);});
+  rotors.forEach(r=>{r.rotation.y=t*.03;});if(!renderer.domElement.clientWidth)return;controls.update();renderer.render(scene,camera);}
+
+const labelCache={};
+function labelSprite(txt){let t=labelCache[txt];if(!t){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(0,0,0,.72)';x.fillRect(0,0,256,64);x.strokeStyle='#f59e0b';x.lineWidth=3;x.strokeRect(1,1,254,62);x.fillStyle='#ffffff';x.font='bold 26px Tahoma,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,34,240);t=new THREE.CanvasTexture(c);labelCache[txt]=t;}
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false}));s.scale.set(1.5,.375,1);s.renderOrder=10;return s;}
+function openGallery(){const s=14;let p=state.plots.find(x=>x.gallery);
+  if(!p){p={uid:'plot_gallery',name:'معرض المجسمات',projectName:'معرض المجسمات',type:'general',size:s,basePrice:0,mult:1,floors:[Array(s*s).fill(null)],decorFloors:[Array(s*s).fill(null)],currentFloor:0,gallery:true,labels:{}};state.plots.push(p);}
+  p.floors=[Array(s*s).fill(null)];p.decorFloors=[Array(s*s).fill(null)];p.labels={};const g=p.floors[0],d=p.decorFloors[0];
+  BUILD_TOOLS.filter(t=>t.id!=='demolish').forEach((t,k)=>{const i=(1+Math.floor(k/7)*2)*s+(k%7)*2;g[i]=t.id;p.labels[i]=t.name;});
+  DECOR_TOOLS.filter(t=>t.id!=='remove_decor').forEach((t,k)=>{const i=(8+Math.floor(k/7)*2)*s+(k%7)*2;g[i]='marble_floor';d[i]=t.id;p.labels[i]=t.name;});
+  for(let c=0;c<6;c++){g[13*s+c]='wall';g[13*s+7+c]='marble_wall';}
+  p.labels[13*s+2]='صف جدران طوب';p.labels[13*s+9]='صف جدران رخام';
+  p.currentFloor=0;state.activePlotId=p.uid;undoStack=[];redoStack=[];saveState();switchTab('designer',document.querySelector('.tab-btn'));showToast('تم فتح معرض المجسمات: كل العناصر معروضة بأسمائها.');}
+function topUp(){if(state&&state.infinite){state.money=1e15;Object.keys(RESOURCES).forEach(k=>{state.resources[k]=999999;});}}
+function saveState(){topUp();try{localStorage.setItem('architect_empire_ar_v1',JSON.stringify(state));}catch(e){}}
+function formatMoney(n){return n>=1e14?'∞ ﷼':Math.round(n).toLocaleString('en-US')+' ﷼';}
+function enableSandbox(){state.infinite=true;STAFF_ROLES.forEach(r=>{state.staff[r.id]=r.maxLevel;});state.reputation=Math.max(state.reputation,10);saveState();renderAll();showToast('فلوس وموارد لا نهائية، وكل الموظفين بأعلى مستوى.');}
+
+function goFloor(d){const p=getActivePlot();if(!p)return;const n=p.currentFloor+d;if(n<0){showToast('هذا الطابق الأرضي.');return;}if(n>=p.floors.length){showToast('هذا آخر طابق، أضف طابق جديد.');return;}switchFloor(n);}
+function addManyFloors(){const p=getActivePlot();if(!p)return;const n=parseInt(prompt('كم طابق تبي تضيف؟','5'),10);if(!n||n<1)return;if(n>200){showToast('الحد 200 طابق في كل مرة.');return;}
+  let total=0;for(let k=0;k<n;k++)total+=Math.round(12000*(p.floors.length+k)*(1-getStaffLevel('structural')*.15));
+  if(state.money<total){showToast('تحتاج '+formatMoney(total)+' لإضافة '+n+' طابق.');return;}
+  state.money-=total;for(let k=0;k<n;k++){p.floors.push(Array(p.size*p.size).fill(null));p.decorFloors.push(Array(p.size*p.size).fill(null));}
+  p.currentFloor=p.floors.length-1;saveState();renderStats();renderDesigner();showToast('تمت إضافة '+n+' طابق. المجموع '+p.floors.length+'.');}
+function deleteCurrentFloor(){const p=getActivePlot();if(!p)return;if(p.floors.length<=1){showToast('هذا الطابق الوحيد، استخدم مسح الطابق.');return;}
+  if(!confirm('حذف الطابق '+(p.currentFloor+1)+' نهائياً؟ الطوابق اللي فوقه تنزل طابق.'))return;
+  p.floors.splice(p.currentFloor,1);p.decorFloors.splice(p.currentFloor,1);p.currentFloor=Math.min(p.currentFloor,p.floors.length-1);
+  undoStack=[];redoStack=[];saveState();renderStats();renderDesigner();showToast('تم حذف الطابق.');}
+function resizePlot(){const p=getActivePlot();if(!p)return;const n=parseInt(prompt('الحجم الجديد للأرض من 4 إلى 60 (الحالي '+p.size+'×'+p.size+'). تكلفة التوسعة 400 ريال لكل خانة جديدة:',String(p.size)),10);
+  if(!n||n<4||n>60||n===p.size){if(n&&(n<4||n>60))showToast('اكتب رقم بين 4 و 60.');return;}
+  const cost=n>p.size?(n*n-p.size*p.size)*400:0;if(state.money<cost){showToast('تحتاج '+formatMoney(cost)+'.');return;}
+  if(n<p.size&&!confirm('التصغير يحذف أي شي خارج الحدود الجديدة. تكمل؟'))return;
+  const old=p.size,remap=a=>{const o=Array(n*n).fill(null),m=Math.min(n,old);for(let r=0;r<m;r++)for(let c=0;c<m;c++)o[r*n+c]=a[r*old+c];return o;};
+  state.money-=cost;p.floors=p.floors.map(remap);p.decorFloors=p.decorFloors.map(remap);p.size=n;p.basePrice=Math.max(p.basePrice||0,n*n*390);p.labels={};
+  undoStack=[];redoStack=[];saveState();renderStats();renderDesigner();setCameraPreset();showToast('صارت مساحة الأرض '+n+'×'+n+'.');}
+function buyCustomLand(){const n=parseInt(prompt('اختر مساحة الأرض من 4 إلى 60. مثلاً 20 تعني 20×20. السعر 400 ريال لكل خانة:','12'),10);
+  if(!n||n<4||n>60){showToast('اكتب رقم بين 4 و 60.');return;}const price=n*n*400;
+  if(state.money<price){showToast('تحتاج '+formatMoney(price)+'.');return;}if(!confirm('شراء أرض '+n+'×'+n+' بسعر '+formatMoney(price)+'؟'))return;
+  state.money-=price;const np={uid:'plot_'+Date.now(),name:'أرض '+n+'×'+n,projectName:'أرض '+n+'×'+n,type:n>=14?'palace':(n>=10?'villa':'house'),size:n,basePrice:price,mult:1+Math.min(n,30)*.012,floors:[Array(n*n).fill(null)],decorFloors:[Array(n*n).fill(null)],currentFloor:0};
+  state.plots.push(np);state.activePlotId=np.uid;saveState();renderAll();showToast('تم شراء أرض '+n+'×'+n+'.');}
+
+initStaticIcons();
+loadState();
+init3D();
+applyTime();
+refreshFlipMarket();
+refreshClientRequests();
+renderAll();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
